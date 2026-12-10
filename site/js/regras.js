@@ -229,7 +229,6 @@ function pendencias(u) {
       const nm = alunoDe(t).nome, at = etapaAtual(t), pv = parecerVigente(t), base = `#/tcc/${t.id}`;
       if (at && at.id === 'parecer' && !passos(t).some(p => p.st === 'reelaboracao')) add(`Emitir o parecer de admissibilidade de ${nm}.`, `${base}/defesa`);
       if (pv && pv.resultado === 'apto' && !t.defesa) add(`Agendar a defesa de ${nm}.`, `${base}/defesa`);
-      if (t.defesa && t.defesa.status === 'agendada' && diasAte(t.defesa.data) <= 0) add(`Registrar a realização da defesa de ${nm}.`, `${base}/defesa`);
       const atr = passos(t).filter(p => atrasada(p) && !liberaEnvio(t, p.item)).length;
       if (atr) add(`${nm} tem ${pl(atr, 'entrega atrasada', 'entregas atrasadas')}.`, base, 'vermelho');
     });
@@ -239,8 +238,7 @@ function pendencias(u) {
     visiveis(u).forEach(t => {
       const nm = alunoDe(t).nome, d = t.defesa, link = `#/tcc/${t.id}/defesa`;
       if (podeAvaliarFinal(u, t)) add(`Registrar a avaliação final de ${nm}.`, link);
-      if (d && d.status === 'agendada' && presidenteDe(t) === u.id && diasAte(d.data) <= 0) add(`Registrar a realização da defesa de ${nm}.`, link);
-      else if (d && d.status === 'agendada' && diasAte(d.data) >= 0 && diasAte(d.data) <= 7) add(`Defesa de ${nm} ${quando(d.data)}, às ${d.hora}.`, link, 'azul');
+      if (d && d.status === 'agendada' && diasAte(d.data) >= 0 && diasAte(d.data) <= 7) add(`Defesa de ${nm} ${quando(d.data)}, às ${d.hora}.`, link, 'azul');
     });
   }
   if (u.papel === 'coordenador') {
@@ -252,6 +250,8 @@ function pendencias(u) {
     if (sug) add(`${pl(sug, 'TCC com sugestões de banca para analisar', 'TCCs com sugestões de banca para analisar')}.`, '#/banca');
     if (inc) add(`${pl(inc, 'TCC sem banca completa', 'TCCs sem banca completa')}.`, '#/banca');
     if (atr) add(`${pl(atr, 'avaliação com prazo vencido', 'avaliações com prazo vencido')}.`, '#/prazos', 'vermelho');
+    at.filter(t => t.defesa && t.defesa.status === 'agendada' && diasAte(t.defesa.data) <= 0)
+      .forEach(t => add(`Registrar a realização da defesa de ${alunoDe(t).nome}.`, `#/tcc/${t.id}/defesa`));
     if (bibl) add(`${pl(bibl, 'TC aguardando aprovação', 'TCs aguardando aprovação')} na biblioteca.`, '#/biblioteca', 'cinza');
   }
   return out;

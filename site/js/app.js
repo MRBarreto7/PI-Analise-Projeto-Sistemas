@@ -1,6 +1,6 @@
 'use strict';
 /* Esboço: os dados ficam no navegador e o login é simulado. Nada aqui vale como autenticação real. */
-const CHAVE = 'central-tcc-v4', SESSAO = 'central-tcc-sessao', SENHA = '1234';
+const CHAVE = 'central-tcc-v5', SESSAO = 'central-tcc-sessao', SENHA = '1234';
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const PAPEL = { aluno: 'Aluno', orientador: 'Orientação', coordenador: 'Coordenação', banca: 'Banca' };
 const NAV = {
@@ -165,7 +165,7 @@ const status = s => `<span class="st ${s.cor}">${esc(s.txt)}</span>`;
 const cabeca = (titulo, sub, acao) => `<div class="cabeca"><div><h1>${esc(titulo)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div>${acao || ''}</div>`;
 const barra = (feitos, total) => `<div class="barra" aria-hidden="true"><i style="width:${total ? Math.round(feitos / total * 100) : 0}%"></i></div>`;
 const faseTag = f => `<span class="fase" title="Fase ${f}">${f}</span>`;
-const obr = rot => `${esc(rot)} <span class="obr" aria-hidden="true">*</span>`;
+const obr = rot => `<span>${esc(rot)} <span class="obr" aria-hidden="true">*</span></span>`;
 const notaObr = '<p class="ajuda">Campos com <span class="obr">*</span> são obrigatórios.</p>';
 const erroP = '<p class="erro" role="alert" hidden></p>';
 const vazioCard = txt => `<div class="lista"><p class="vazio">${esc(txt)}</p></div>`;
@@ -298,7 +298,7 @@ function cartaoAvaliacao(t, a, e) {
   const dias = e ? Math.max(0, Math.floor((a.data - e.data) / 864e5)) : null;
   const tempo = dias === null ? '' : `, avaliou em ${dias === 0 ? 'menos de 1 dia' : pl(dias, 'dia', 'dias')}`;
   return `<article class="aval-card"><div class="fb-topo"><strong>${esc(autor.nome)}</strong><span>${esc(papel)}, ${diaDe(a.data)}${tempo}</span><b title="Nota desta avaliação">${nota(a.nota)}</b></div>
-    <table class="tabela"><thead><tr><th>Critério</th><th>Peso</th><th>Nota</th></tr></thead><tbody>${ficha.criterios.map((c, k) => `<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td>${nota(a.criterios[k])}</td></tr>`).join('')}</tbody></table>
+    <table class="tabela"><thead><tr><th>Critério</th><th>Máximo</th><th>Pontos</th></tr></thead><tbody>${ficha.criterios.map((c, k) => `<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td>${nota(a.criterios[k])}</td></tr>`).join('')}</tbody></table>
     ${a.texto ? `<p class="obs"><span>${a.tipo === 'final' ? 'Parecer' : 'Observações'}</span>${esc(a.texto)}</p>` : ''}</article>`;
 }
 
@@ -319,12 +319,12 @@ function formFicha(tipo, attrs, extra) {
   const f = FICHAS[tipo];
   return `<form class="form-fb form-aval" data-form="avaliacao" data-ficha="${tipo}" ${attrs}>
     <p class="ficha-nome">${esc(f.nome)}</p>
-    <div class="crits">${f.criterios.map((c, k) => `<label class="crit"><span>${esc(c[0])} <small>peso ${c[1]}</small></span><input name="c${k}" type="number" min="0" max="10" step="0.1" inputmode="decimal" required data-peso="${c[1]}"></label>`).join('')}</div>
-    <div class="calc"><span>Nota calculada</span><strong data-calc>–</strong><span class="ajuda" data-res></span></div>
+    <div class="crits">${f.criterios.map((c, k) => `<label class="crit"><span>${esc(c[0])} <small>0 a ${c[1]}</small></span><input name="c${k}" type="number" min="0" max="${c[1]}" step="0.1" inputmode="decimal" required></label>`).join('')}</div>
+    <div class="calc"><span>Nota (soma dos critérios)</span><strong data-calc>–</strong><span class="ajuda" data-res></span></div>
     ${extra || ''}
     <label class="campo">${tipo === 'final' ? obr('Parecer') : 'Observações'}<textarea name="texto" placeholder="O que está bom e o que precisa melhorar"${tipo === 'final' ? ' required' : ''}></textarea><span class="ajuda">${tipo === 'final' ? 'O parecer é obrigatório na avaliação final.' : 'Obrigatório quando a nota fica abaixo de 7.'}</span></label>
     ${erroP}
-    <div class="fim"><span class="ajuda">Notas de 0 a 10, com uma casa decimal. A avaliação não pode ser editada depois.</span><button class="btn">Registrar avaliação</button></div></form>`;
+    <div class="fim"><span class="ajuda">Cada critério vai de 0 até a pontuação indicada, com uma casa decimal. A nota é a soma, de 0 a 10. A avaliação não pode ser editada depois.</span><button class="btn">Registrar avaliação</button></div></form>`;
 }
 
 function detalheEntrega(tid, iid) {
@@ -475,7 +475,6 @@ function telaLogin() {
       <p class="erro" id="erro" hidden></p>
       <button class="btn">Entrar</button>
       <button type="button" class="link" data-acao="esqueci">Esqueci minha senha</button>
-      <p class="nota-senha" id="nota-senha" hidden>No esboço, todas as contas usam a senha 1234.</p>
     </form>
     <div class="demo"><p>Protótipo com dados fictícios. Não use senha real.</p><p>Contas de teste</p><div>${['aluno', 'orientador', 'coordenador', 'banca'].map(l => `<button type="button" data-acao="preencher" data-login="${l}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>
     <button type="button" class="link" data-acao="restaurar">Restaurar dados de exemplo</button></div>
@@ -511,9 +510,9 @@ function render() {
   app.innerHTML = `<div class="shell">
     <aside class="lateral"><div class="marca"><div>Central do TCC<span>Protótipo acadêmico</span></div>${sino(me)}</div>
       <nav class="nav" aria-label="Principal">${nav.map(n => `<a href="#/${n[0]}" ${n[0] === ativa ? 'aria-current="page"' : ''}>${ic(n[2], 19)}<span>${n[1]}</span>${badge(n[0], me)}</a>`).join('')}</nav>
-      <div class="quem"><div><strong>${esc(me.nome)}</strong><span>${PAPEL[me.papel]}</span></div><button class="sair" data-acao="sair" aria-label="Sair" title="Sair">${ic('sair')}</button></div>
+      <div class="quem"><div><strong>${esc(me.nome)}</strong><span>${PAPEL[me.papel]}</span></div><button class="sair" data-acao="trocarSenha" aria-label="Trocar senha" title="Trocar senha">${ic('cadeado')}</button><button class="sair" data-acao="sair" aria-label="Sair" title="Sair">${ic('sair')}</button></div>
     </aside>
-    <div><div class="topo"><strong>Central do TCC</strong><div>${PAPEL[me.papel]}${sino(me)}<button class="sair" data-acao="sair" aria-label="Sair">${ic('sair')}</button></div></div>
+    <div><div class="topo"><strong>Central do TCC</strong><div>${PAPEL[me.papel]}${sino(me)}<button class="sair" data-acao="trocarSenha" aria-label="Trocar senha">${ic('cadeado')}</button><button class="sair" data-acao="sair" aria-label="Sair">${ic('sair')}</button></div></div>
     <main class="corpo">${corpo}</main></div></div>`;
   const m = document.getElementById('msgs');
   if (m) m.scrollTop = m.scrollHeight;
@@ -547,7 +546,19 @@ const acoes = {
     i.type = ver ? 'text' : 'password';
     b.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha');
   },
-  esqueci() { document.getElementById('nota-senha').hidden = false; },
+  /* Recuperar e trocar senha: telas demonstrativas. Sem servidor, não há envio de e-mail nem gravação da senha nova. */
+  esqueci() {
+    abrirModal('Recuperar senha', formModal('data-form="recuperarSenha"', `<p class="ajuda">Informe o login ou o e-mail cadastrado. O sistema envia um link para criar uma senha nova.</p>
+      <label class="campo">${obr('Login ou e-mail')}<input name="quem" autocomplete="username" required></label>
+      <p class="ajuda">Protótipo: o envio do e-mail depende de um servidor, que ainda não existe. As contas de teste usam a senha 1234.</p>`, 'Enviar link'));
+  },
+  trocarSenha() {
+    abrirModal('Trocar senha', formModal('data-form="trocarSenha"', `${notaObr}
+      <label class="campo">${obr('Senha atual')}<input type="password" name="atual" autocomplete="current-password" required></label>
+      <label class="campo">${obr('Nova senha')}<input type="password" name="nova" autocomplete="new-password" required><span class="ajuda">Pelo menos 8 caracteres, com letras e números.</span></label>
+      <label class="campo">${obr('Repita a nova senha')}<input type="password" name="repete" autocomplete="new-password" required></label>
+      <p class="ajuda">Protótipo: a troca é só demonstrativa. Sem servidor, a senha das contas de teste continua 1234.</p>`, 'Trocar senha'));
+  },
   restaurar() { db = exemplo(); salvar(); aviso('Dados de exemplo restaurados.'); },
   sair() { limparChat(); limparBib(); sessao(null); history.replaceState(null, '', location.pathname); render(); },
   fecharModal() { modal.close(); },
@@ -605,6 +616,19 @@ const acoes = {
 
 /* Formulários */
 const forms = {
+  recuperarSenha(f, d) {
+    if (!String(d.get('quem') || '').trim()) return erroForm(f, 'Informe o login ou o e-mail.');
+    abrirModal('Recuperar senha', `<p>Se o cadastro existir, um link para criar uma senha nova vai para o e-mail cadastrado.</p>
+      <p class="ajuda">Protótipo: nenhum e-mail é enviado. As contas de teste usam a senha 1234.</p>
+      <div class="m-fim"><button type="button" class="btn" data-acao="fecharModal">Entendi</button></div>`);
+  },
+  trocarSenha(f, d) {
+    const nova = String(d.get('nova') || '');
+    if (d.get('atual') !== SENHA) return erroForm(f, 'A senha atual não confere.');
+    if (nova.length < 8 || !/[a-zA-Z]/.test(nova) || !/\d/.test(nova)) return erroForm(f, 'A nova senha precisa de pelo menos 8 caracteres, com letras e números.');
+    if (nova !== d.get('repete')) return erroForm(f, 'As duas senhas novas não são iguais.');
+    modal.close(); aviso('Senha validada. No protótipo, a troca não é gravada: a senha continua 1234.');
+  },
   login(f, d) {
     const login = String(d.get('login')).trim().toLowerCase();
     const u = db.usuarios.find(x => x.login === login);
@@ -619,8 +643,9 @@ const forms = {
   },
   avaliacao(f, d) {
     const me = eu(), t = trabalho(f.dataset.t), tipo = f.dataset.ficha, crits = FICHAS[tipo].criterios.map((c, k) => String(d.get('c' + k)).replace(',', '.').trim());
-    const invalida = v => v === '' || isNaN(Number(v)) || Number(v) < 0 || Number(v) > 10 || Math.abs(Number(v) * 10 - Math.round(Number(v) * 10)) > 1e-6;
-    if (crits.some(invalida)) return erroForm(f, 'Dê uma nota de 0 a 10 para cada critério, com no máximo uma casa decimal.');
+    const fc = FICHAS[tipo].criterios;
+    const ruim = crits.findIndex((v, k) => v === '' || isNaN(Number(v)) || Number(v) < 0 || Number(v) > fc[k][1] + 1e-9 || Math.abs(Number(v) * 10 - Math.round(Number(v) * 10)) > 1e-6);
+    if (ruim >= 0) return erroForm(f, `${fc[ruim][0]}: dê de 0 a ${String(fc[ruim][1])} pontos, com no máximo uma casa decimal.`);
     const notas = crits.map(Number), n = notaFicha(tipo, notas), texto = String(d.get('texto')).trim();
     if (n < prm().notaMinima && !texto) return erroForm(f, 'Nota abaixo de 7: escreva nas observações o que o aluno precisa ajustar.');
     if (f.dataset.tipo === 'final') {
@@ -724,7 +749,9 @@ function receberArquivo(file, alvo, zona) {
 function calcularFicha(form) {
   const ins = [...form.querySelectorAll('.crit input')], tipo = form.dataset.ficha, vals = ins.map(x => x.value.replace(',', '.'));
   const out = form.querySelector('[data-calc]'), res = form.querySelector('[data-res]'), prazo = form.querySelector('.prazo-reelab');
-  if (vals.some(v => v === '' || isNaN(Number(v)))) { out.textContent = '–'; res.textContent = ''; if (prazo) prazo.hidden = true; return; }
+  if (vals.some(v => v === '' || isNaN(Number(v)))) { out.textContent = '–'; out.className = ''; res.textContent = ''; if (prazo) prazo.hidden = true; return; }
+  const acima = vals.findIndex((v, k) => Number(v) > FICHAS[tipo].criterios[k][1] + 1e-9 || Number(v) < 0);
+  if (acima >= 0) { const c = FICHAS[tipo].criterios[acima]; out.textContent = '–'; out.className = ''; res.textContent = `${c[0]} vai de 0 a ${c[1]}.`; if (prazo) prazo.hidden = true; return; }
   const n = notaFicha(tipo, vals.map(Number)), baixa = n < prm().notaMinima;
   out.textContent = nota(n);
   out.className = baixa ? 'txt-vermelho' : 'txt-verde';

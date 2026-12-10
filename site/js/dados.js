@@ -30,17 +30,19 @@ const ACERVO = [
 
 const PARES_BANCA = [['Davi Antunes', 'Lia Ferreira'], ['Lia Ferreira', 'Otávio Reis'], ['Davi Antunes', 'Otávio Reis']];
 
-/* Fichas de avaliação. Critérios e pesos provisórios, até chegarem as fichas do professor. */
+/* Fichas de avaliação (RN32). Cada critério tem a sua pontuação máxima, e a nota é a soma dos pontos, de 0 a 10.
+   Banca: rubrica das fichas de Proposta e TCI. A avaliação final do TC2 usa a mesma rubrica do TCI (decisão do grupo, 10/12/2026).
+   Orientação: ficha provisória, porque não há ficha oficial das etapas do TC2. */
+const RUBRICA_TCI = [['Introdução', 2], ['Definição dos objetivos', 1], ['Revisão bibliográfica: fundamentação', 2],
+  ['Revisão bibliográfica: organização', 1], ['Orientação metodológica: procedimentos', 2], ['Orientação metodológica: coerência', 2]];
 const FICHAS = {
-  banca: { nome: 'Ficha da banca (Proposta e TCI)', criterios: [['Problema, justificativa e objetivos', 3], ['Fundamentação teórica', 2], ['Metodologia e cronograma', 3], ['Redação e normas da ABNT', 2]] },
-  orientador: { nome: 'Ficha da orientação (etapas do TC2)', criterios: [['Desenvolvimento técnico', 4], ['Cumprimento do cronograma', 2], ['Qualidade do texto', 2], ['Autonomia e participação', 2]] },
-  final: { nome: 'Ficha da avaliação final (banca)', criterios: [['Trabalho escrito', 4], ['Apresentação oral', 3], ['Arguição e domínio do tema', 3]] }
+  banca: { nome: 'Ficha da banca (Proposta e TCI)', criterios: RUBRICA_TCI },
+  orientador: { nome: 'Ficha da orientação (etapas do TC2, provisória)', criterios: [['Desenvolvimento técnico', 4], ['Cumprimento do cronograma', 2], ['Qualidade do texto', 2], ['Autonomia e participação', 2]] },
+  final: { nome: 'Ficha da avaliação final (mesma rubrica do TCI)', criterios: RUBRICA_TCI }
 };
-/* Nota de uma avaliação: média ponderada dos critérios, com uma casa decimal (RN05.2). */
+/* Nota de uma avaliação: soma dos pontos dos critérios, com uma casa decimal (RN15, RN32). */
 function notaFicha(tipo, notas) {
-  const c = FICHAS[tipo].criterios;
-  const s = c.reduce((a, x, k) => a + x[1] * Number(notas[k]), 0) / c.reduce((a, x) => a + x[1], 0);
-  return Math.round(s * 10 + 1e-9) / 10;
+  return Math.round(notas.reduce((a, x) => a + Number(x), 0) * 10 + 1e-9) / 10;
 }
 /* Parâmetros do curso (Parte 4, seção 2). A coordenação muda os prazos em Prazos. */
 const PARAM_PADRAO = { notaMinima: 7, prazoAvaliacao: 7, prazoReelaboracao: 7, minBanca: 2, antecedenciaDefesa: 7 };
@@ -115,9 +117,23 @@ function exemplo() {
     L(tid, tr(tid).alunoId, dd(dia, 9), `Entregou ${tituloDe(iid)} (versão ${n})${fora ? ', fora do prazo' : ''}`);
     return id;
   };
+  /* As notas de exemplo abaixo estão escritas de 0 a 10 por critério, como na ficha antiga. Aqui viram pontos da rubrica,
+     com a mesma nota final de antes, para manter as aprovações e reelaborações do exemplo. */
+  const PESOS_ANTIGOS = { banca: [3, 2, 3, 2], orientador: [4, 2, 2, 2], final: [4, 3, 3] };
+  const pontos = (ficha, notas) => {
+    const max = FICHAS[ficha].criterios.map(c => c[1]), p = PESOS_ANTIGOS[ficha];
+    const nota = Math.round(notas.reduce((a, x, k) => a + p[k] * x, 0) / p.reduce((a, x) => a + x, 0) * 10 + 1e-9) / 10;
+    const pts = max.map(m => Math.round(m * nota) / 10);
+    let dif = Math.round((nota - pts.reduce((a, x) => a + x, 0)) * 10);
+    for (let k = pts.length - 1; k >= 0 && dif; k--) {
+      while (dif > 0 && pts[k] + 0.1 <= max[k] + 1e-9) { pts[k] = Math.round(pts[k] * 10 + 1) / 10; dif--; }
+      while (dif < 0 && pts[k] >= 0.1 - 1e-9) { pts[k] = Math.round(pts[k] * 10 - 1) / 10; dif++; }
+    }
+    return pts;
+  };
   const av = (envioId, autorId, notas, dia, texto) => {
-    const e = envios.find(x => x.id === envioId), ficha = itens.find(i => i.id === e.iid).avaliador;
-    feedbacks.push({ id: `f${feedbacks.length + 1}`, tid: e.tid, iid: e.iid, envioId, autorId, tipo: 'avaliacao', ficha, criterios: notas, nota: notaFicha(ficha, notas), texto: texto || '', data: dd(dia, 15) });
+    const e = envios.find(x => x.id === envioId), ficha = itens.find(i => i.id === e.iid).avaliador, pts = pontos(ficha, notas);
+    feedbacks.push({ id: `f${feedbacks.length + 1}`, tid: e.tid, iid: e.iid, envioId, autorId, tipo: 'avaliacao', ficha, criterios: pts, nota: notaFicha(ficha, pts), texto: texto || '', data: dd(dia, 15) });
     L(e.tid, autorId, dd(dia, 15), `${nome(autorId)} avaliou ${tituloDe(e.iid)} (versão ${envios.filter(x => x.tid === e.tid && x.iid === e.iid).indexOf(e) + 1})`);
   };
   const decide = envioId => {
@@ -128,7 +144,8 @@ function exemplo() {
   };
   const comentario = (tid, iid, autorId, dia, texto) => feedbacks.push({ id: `f${feedbacks.length + 1}`, tid, iid, envioId: null, autorId, tipo: 'comentario', ficha: null, criterios: null, nota: null, texto, data: dd(dia, 17) });
   const final = (tid, autorId, notas, dia, texto) => {
-    feedbacks.push({ id: `f${feedbacks.length + 1}`, tid, iid: 'final', envioId: null, autorId, tipo: 'final', ficha: 'final', criterios: notas, nota: notaFicha('final', notas), texto, data: dd(dia, 16) });
+    const pts = pontos('final', notas);
+    feedbacks.push({ id: `f${feedbacks.length + 1}`, tid, iid: 'final', envioId: null, autorId, tipo: 'final', ficha: 'final', criterios: pts, nota: notaFicha('final', pts), texto, data: dd(dia, 16) });
     L(tid, autorId, dd(dia, 16), `${nome(autorId)} registrou a avaliação final`);
   };
   /* Etapa entregue e aprovada de uma vez: envio, notas e decisão. */
@@ -193,7 +210,7 @@ function exemplo() {
   env('t5', 'e6', -22);
   tr('t5').defesa = { data: emDias(-2), hora: '10:00', local: 'Sala 305, bloco 31', link: '', status: 'realizada', agendadaEm: dd(-20), realizadaEm: dd(-2, 12), historico: [] };
   L('t5', 'o3', dd(-20), `Defesa agendada para ${dia(emDias(-2))}, 10:00, Sala 305, bloco 31`);
-  L('t5', 'o3', dd(-2, 12), 'Defesa registrada como realizada');
+  L('t5', 'c1', dd(-2, 12), 'Defesa registrada como realizada');
   final('t5', 'b2', [9, 9, 10], -1, 'Apresentação segura e boas respostas na arguição.');
   /* Lucas: Proposta reenviada fora do prazo, com uma das duas notas da banca. */
   e = env('t6', 'e1', -70);
@@ -212,7 +229,7 @@ function exemplo() {
   env('t7', 'e6', -32);
   tr('t7').defesa = { data: emDias(-12), hora: '14:00', local: 'Sala 210, bloco 31', link: '', status: 'realizada', agendadaEm: dd(-30), realizadaEm: dd(-12, 16), historico: [] };
   L('t7', 'o1', dd(-30), `Defesa agendada para ${dia(emDias(-12))}, 14:00, Sala 210, bloco 31`);
-  L('t7', 'b1', dd(-12, 16), 'Defesa registrada como realizada');
+  L('t7', 'c1', dd(-12, 16), 'Defesa registrada como realizada');
   final('t7', 'b1', [9, 9, 10], -12, 'Ótimo trabalho, com resultados aplicáveis às cooperativas.');
   final('t7', 'b3', [9, 8, 9], -11, 'Boa apresentação. A conclusão poderia discutir melhor as limitações.');
   Object.assign(tr('t7'), { resultado: 'aprovado', media: 9, encerradoEm: dd(-11, 16) });

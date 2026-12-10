@@ -82,7 +82,7 @@ function abaOrientacoes(t, me) {
 }
 
 function abaDefesa(t, me) {
-  const pv = parecerVigente(t), d = t.defesa, orient = ehOrientadorDe(me, t), pres = presidenteDe(t) === me.id;
+  const pv = parecerVigente(t), d = t.defesa, orient = ehOrientadorDe(me, t), pres = presidenteDe(t) === me.id, coord = me.papel === 'coordenador';
   const at = etapaAtual(t), reel = passos(t).some(p => p.st === 'reelaboracao');
   const podeParecer = orient && ativo(t) && at && at.id === 'parecer' && !reel;
   const anteriores = (t.pareceres || []).slice().sort((a, b) => b.data - a.data).slice(1);
@@ -98,14 +98,15 @@ function abaDefesa(t, me) {
       ['Situação', d.status === 'realizada' ? status({ txt: `Realizada, registrada em ${diaDe(d.realizadaEm)}`, cor: 'verde' }) : status({ txt: `Agendada, ${quando(d.data)}`, cor: 'azul' })],
       d.historico && d.historico.length ? ['Remarcações', d.historico.map(h => `${dia(h.data)}, ${esc(h.hora)} <span class="ajuda">(mudou em ${diaDe(h.em)})</span>`).join('<br>')] : null]);
     acoesDef.push(linkExterno(linkGoogle(`Defesa de TCC: ${alunoDe(t).nome}`, d.data, d.hora, 120, t.tema, d.local), 'Adicionar ao Google Agenda'));
-    if (d.status === 'agendada' && orient) acoesDef.push(`<button class="btn sec peq" data-acao="agendarDefesa" data-t="${t.id}">Remarcar</button>`);
-    if (d.status === 'agendada' && (orient || pres)) {
+    if (d.status === 'agendada' && (orient || coord)) acoesDef.push(`<button class="btn sec peq" data-acao="agendarDefesa" data-t="${t.id}">Remarcar</button>`);
+    if (d.status === 'agendada' && (orient || pres) && !coord) acoesDef.push('<span class="ajuda">A coordenação registra a realização depois da defesa.</span>');
+    if (d.status === 'agendada' && coord) {
       const motivo = !jaPassou(d.data, d.hora) ? 'Libera na data e hora da defesa.' : !docOk ? 'Falta a entrega do documento para a banca.' : '';
       acoesDef.push(`<button class="btn peq" data-acao="registrarDefesa" data-t="${t.id}" ${motivo ? `disabled title="${motivo}"` : ''}>Registrar realização</button>${motivo ? `<span class="ajuda">${motivo}</span>` : ''}`);
     }
   } else {
-    const podeAgendar = orient && pv && pv.resultado === 'apto';
-    defesaHtml = `<p class="sub">${pv && pv.resultado === 'apto' ? (bancaCompleta(t) ? 'Parecer Apto emitido. A defesa pode ser agendada.' : 'Parecer Apto emitido, mas a banca ainda não está completa.') : 'A defesa é agendada pela orientação depois do parecer Apto para defesa.'}</p>`;
+    const podeAgendar = (orient || coord) && pv && pv.resultado === 'apto';
+    defesaHtml = `<p class="sub">${pv && pv.resultado === 'apto' ? (bancaCompleta(t) ? 'Parecer Apto emitido. A defesa pode ser agendada.' : 'Parecer Apto emitido, mas a banca ainda não está completa.') : 'A defesa é agendada pela orientação ou pela coordenação depois do parecer Apto para defesa.'}</p>`;
     if (podeAgendar) acoesDef.push(`<button class="btn" data-acao="agendarDefesa" data-t="${t.id}" ${bancaCompleta(t) ? '' : 'disabled'}>Agendar defesa</button>`);
   }
   const fs = finaisDe(t), req = membrosIds(t), todas = req.length && req.every(id => fs.some(f => f.autorId === id));
@@ -175,7 +176,8 @@ Object.assign(acoes, {
   registrarDefesa(b) {
     const t = trabalho(b.dataset.t), me = eu();
     if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Confirmar: a defesa aconteceu'; return; }
-    if (!(ehOrientadorDe(me, t) || presidenteDe(t) === me.id)) return aviso('Só a orientação ou o presidente da banca registram a defesa.');
+    if (me.papel !== 'coordenador') return aviso('Só a coordenação registra a realização da defesa.');
+    if (!jaPassou(t.defesa.data, t.defesa.hora)) return aviso('A realização só pode ser registrada depois da data e do horário da defesa.');
     comSituacao(t, () => {
       Object.assign(t.defesa, { status: 'realizada', realizadaEm: Date.now() });
       registrar(t.id, 'Defesa registrada como realizada');
@@ -244,7 +246,7 @@ Object.assign(forms, {
   defesa(f, d) {
     const t = trabalho(f.dataset.t), me = eu(), data = d.get('data'), hora = d.get('hora'), local = String(d.get('local') || '').trim(), link = String(d.get('link') || '').trim();
     const pv = parecerVigente(t), velha = t.defesa;
-    if (!ehOrientadorDe(me, t)) return erroForm(f, 'Só a orientação agenda a defesa.');
+    if (!ehOrientadorDe(me, t) && me.papel !== 'coordenador') return erroForm(f, 'Só a orientação ou a coordenação agendam a defesa.');
     if (!pv || pv.resultado !== 'apto') return erroForm(f, 'O agendamento exige o parecer Apto para defesa.');
     if (!bancaCompleta(t)) return erroForm(f, 'A banca precisa estar completa para marcar a defesa.');
     if (!data || !hora || !local) return erroForm(f, 'Preencha data, horário e local.');
@@ -261,7 +263,7 @@ Object.assign(forms, {
         t.defesa = { data, hora, local, link, status: 'agendada', agendadaEm: Date.now(), historico: [] };
         registrar(t.id, `Defesa agendada para ${dia(data)}, ${hora}, ${local}`);
       }
-      notificar([t.alunoId, ...membrosIds(t), ...coordenacao()], `Defesa de ${alunoDe(t).nome} ${velha ? 'remarcada para' : 'marcada para'} ${dia(data)}, ${hora}, ${local}.`, `#/tcc/${t.id}/defesa`);
+      notificar([t.alunoId, t.orientadorId, ...membrosIds(t), ...coordenacao()], `Defesa de ${alunoDe(t).nome} ${velha ? 'remarcada para' : 'marcada para'} ${dia(data)}, ${hora}, ${local}.`, `#/tcc/${t.id}/defesa`);
     });
     salvar(); modal.close(); render(); aviso(velha ? 'Defesa remarcada. Os envolvidos foram avisados.' : 'Defesa agendada. Os envolvidos foram avisados.');
   },

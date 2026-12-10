@@ -44,13 +44,14 @@ Outras contas, cada uma num ponto do processo:
 - **Orientador:** vê fase, situação, progresso e pendências de cada orientando e abre a ficha completa. Avalia só as
   etapas do TC2 (as da banca ficam fechadas para ele), define o prazo da reelaboração, sugere banca, registra as
   orientações (data, presença, assuntos e encaminhamentos), remarca reuniões com aviso de conflito, emite o parecer
-  de admissibilidade, agenda e remarca a defesa e registra que ela aconteceu.
+  de admissibilidade e agenda e remarca a defesa.
 - **Coordenação:** painel com indicadores e filtros por orientador, situação e fase. Cadastra usuários e TCCs (um TCC
   ativo por aluno), troca o orientador sem perder o histórico, analisa as sugestões e confirma a banca (mínimo 2
-  avaliadores e um presidente; quem sai perde o acesso), define prazos e parâmetros, vê quem não entregou cada etapa,
+  avaliadores e um presidente; quem sai perde o acesso), agenda e remarca defesas e é a única que registra que a defesa
+  aconteceu, define prazos e parâmetros, vê quem não entregou cada etapa,
   exporta relatórios em CSV e consulta o histórico de alterações.
-- **Banca:** vê só os trabalhos em que está e só as etapas que avalia. Avalia por critérios com cálculo automático da
-  nota; observação obrigatória abaixo de 7; notas de 0 a 10. O resultado só aparece quando todos avaliam. Tem prazo
+- **Banca:** vê só os trabalhos em que está e só as etapas que avalia. Avalia pela rubrica: cada critério tem a sua
+  pontuação máxima, e a nota é a soma, de 0 a 10; observação obrigatória abaixo de 7. O resultado só aparece quando todos avaliam. Tem prazo
   e tempo de avaliação de cada avaliador, a lista das próximas defesas e a avaliação final depois da defesa.
 
 Todos os perfis usam o bate-papo, a biblioteca e a agenda (reuniões, prazos de entrega, prazos de avaliação e defesas).
@@ -72,7 +73,10 @@ reprovado e encerrado. Os dados do TC1 continuam visíveis no TC2.
 - **Google Meet:** o link da reunião é colado à mão. O aluno pode informar ao pedir a reunião, e a orientação
   confirma ou troca ao aceitar ou remarcar. O botão "Criar sala" abre o Meet para gerar um link novo.
 - **Avisos:** ficam só dentro do site, no sino. Não há envio de e-mail.
-- **Fichas de avaliação:** os critérios e pesos são provisórios, até chegarem as fichas oficiais dos professores.
+- **Fichas de avaliação:** a banca e a avaliação final usam a rubrica das fichas de Proposta e TCI (seis critérios, e a
+  nota é a soma dos pontos). A ficha da orientação nas etapas do TC2 é provisória, porque não há ficha oficial.
+- **Senha:** recuperar e trocar a senha aparecem nas telas, mas são demonstrativos. Sem servidor, não há envio de e-mail
+  nem gravação da senha nova.
 - "Restaurar dados de exemplo", na tela de login, volta tudo ao início.
 - Pessoas, trabalhos e TCs são fictícios. Não use senha real.
 
