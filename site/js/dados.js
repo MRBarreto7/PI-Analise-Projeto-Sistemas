@@ -30,9 +30,233 @@ const ACERVO = [
 
 const PARES_BANCA = [['Davi Antunes', 'Lia Ferreira'], ['Lia Ferreira', 'Otávio Reis'], ['Davi Antunes', 'Otávio Reis']];
 
+/* Fichas de avaliação. Critérios e pesos provisórios, até chegarem as fichas do professor. */
+const FICHAS = {
+  banca: { nome: 'Ficha da banca (Proposta e TCI)', criterios: [['Problema, justificativa e objetivos', 3], ['Fundamentação teórica', 2], ['Metodologia e cronograma', 3], ['Redação e normas da ABNT', 2]] },
+  orientador: { nome: 'Ficha da orientação (etapas do TC2)', criterios: [['Desenvolvimento técnico', 4], ['Cumprimento do cronograma', 2], ['Qualidade do texto', 2], ['Autonomia e participação', 2]] },
+  final: { nome: 'Ficha da avaliação final (banca)', criterios: [['Trabalho escrito', 4], ['Apresentação oral', 3], ['Arguição e domínio do tema', 3]] }
+};
+/* Nota de uma avaliação: média ponderada dos critérios, com uma casa decimal (RN05.2). */
+function notaFicha(tipo, notas) {
+  const c = FICHAS[tipo].criterios;
+  const s = c.reduce((a, x, k) => a + x[1] * Number(notas[k]), 0) / c.reduce((a, x) => a + x[1], 0);
+  return Math.round(s * 10 + 1e-9) / 10;
+}
+/* Parâmetros do curso (Parte 4, seção 2). A coordenação muda os prazos em Prazos. */
+const PARAM_PADRAO = { notaMinima: 7, prazoAvaliacao: 7, prazoReelaboracao: 7, minBanca: 2, antecedenciaDefesa: 7 };
+
 function exemplo() {
-  const agora = Date.now(), dd = n => agora + n * 864e5;
-  const pessoaBase = (id, login, nome, papel, curso) => ({ id, login, nome, papel, curso, email: `${login}@exemplo.edu.br` });
+  const agora = Date.now(), da = n => agora + n * 864e5;
+  const dd = (n, h) => { const d = hoje(); d.setDate(d.getDate() + n); d.setHours(h || 10, 0, 0, 0); return d.getTime(); };
+  const P = (id, login, nome, papel, curso, registro) => ({ id, login, nome, papel, curso, registro, email: `${login}@exemplo.edu.br` });
+  const usuarios = [
+    P('a1', 'aluno', 'Ana Lima', 'aluno', 'Ciência da Computação', '2022101'),
+    P('a2', 'caio', 'Caio Souza', 'aluno', 'Engenharia de Computação', '2022114'),
+    P('a3', 'marina', 'Marina Rocha', 'aluno', 'Ciência da Computação', '2022127'),
+    P('a4', 'pedro', 'Pedro Nunes', 'aluno', 'Ciência da Computação', '2022133'),
+    P('a5', 'julia', 'Júlia Prass', 'aluno', 'Engenharia de Computação', '2021208'),
+    P('a6', 'lucas', 'Lucas Weber', 'aluno', 'Ciência da Computação', '2022145'),
+    P('a7', 'bianca', 'Bianca Mallmann', 'aluno', 'Ciência da Computação', '2021190'),
+    P('a8', 'tomas', 'Tomás Freitas', 'aluno', 'Ciência da Computação', '2021215'),
+    P('a9', 'gustavo', 'Gustavo Rhoden', 'aluno', 'Engenharia de Computação', '2021222'),
+    P('a10', 'aluno2', 'Laura Becker', 'aluno', 'Ciência da Computação', '2022152'),
+    P('o1', 'orientador', 'Paula Mendes', 'orientador', 'Ciência da Computação', 'R-4021'),
+    P('o2', 'rafael', 'Rafael Dias', 'orientador', 'Ciência da Computação', 'R-4087'),
+    P('o3', 'sonia', 'Sônia Krause', 'orientador', 'Engenharia de Computação', 'R-4112'),
+    P('o4', 'orientador2', 'Henrique Lopes', 'orientador', 'Ciência da Computação', 'R-4225'),
+    P('c1', 'coordenador', 'Marta Vieira', 'coordenador', 'Ciência da Computação', 'R-3950'),
+    P('c2', 'coordenador2', 'Cláudia Brandt', 'coordenador', 'Engenharia de Computação', 'R-3961'),
+    P('b1', 'banca', 'Davi Antunes', 'banca', 'Ciência da Computação', 'R-4150'),
+    P('b2', 'lia', 'Lia Ferreira', 'banca', 'Engenharia de Computação', 'R-4163'),
+    P('b3', 'otavio', 'Otávio Reis', 'banca', 'Ciência da Computação', 'R-4178'),
+    P('b4', 'fabio', 'Fábio Kist', 'banca', 'Ciência da Computação', 'R-4191'),
+    P('b5', 'renata', 'Renata Scherer', 'banca', 'Engenharia de Computação', 'R-4204'),
+    P('b6', 'banca2', 'Sérgio Hahn', 'banca', 'Ciência da Computação', 'R-4238')
+  ];
+  const nome = id => usuarios.find(u => u.id === id).nome;
+  const itens = [
+    { id: 'e1', titulo: 'Proposta', fase: 'TC1', prazo: emDias(-70), avaliador: 'banca', descricao: 'Tema, problema, objetivos e cronograma.' },
+    { id: 'e2', titulo: 'TCI', fase: 'TC1', prazo: emDias(-35), avaliador: 'banca', descricao: 'Referencial teórico e metodologia.' },
+    { id: 'e3', titulo: 'Desenvolvimento e implementação', fase: 'TC2', prazo: emDias(5), avaliador: 'orientador', descricao: 'Versão funcional do projeto e relatório de andamento.' },
+    { id: 'e4', titulo: 'Testes e validações', fase: 'TC2', prazo: emDias(21), avaliador: 'orientador', descricao: 'Plano de testes e resultados.' },
+    { id: 'e5', titulo: 'Documento final', fase: 'TC2', prazo: emDias(35), avaliador: 'orientador', descricao: 'Texto completo do trabalho.' },
+    { id: 'e6', titulo: 'Entrega para a banca', fase: 'TC2', prazo: emDias(45), avaliador: 'nenhum', descricao: 'Versão que vai para a defesa.' }
+  ];
+  const tituloDe = iid => iid === 'final' ? 'Avaliação final' : itens.find(i => i.id === iid).titulo;
+  const B = (ids, desde) => ids.map((id, k) => ({ id, presidente: k === 0, desde: dd(desde) }));
+  const T = (id, alunoId, tema, area, palavras, orientadorId, banca, criado) => ({
+    id, alunoId, tema, area, palavras, orientadorId, orientadoresAnteriores: [], banca, bancaEm: banca.length ? banca[0].desde : null,
+    sugestoes: [], reelab: {}, pareceres: [], defesa: null, resultado: null, criado: dd(criado)
+  });
+  const trabalhos = [
+    T('t1', 'a1', 'Aplicativo de monitoramento de irrigação para pequenas propriedades', 'Sistemas Embarcados e IoT', ['IoT', 'agricultura', 'aplicativo móvel'], 'o1', B(['b1', 'b2'], -88), -95),
+    T('t2', 'a2', 'Detecção de falhas em esteiras industriais com visão computacional', 'Inteligência Artificial', ['visão computacional', 'indústria'], 'o1', B(['b1', 'b3'], -86), -95),
+    T('t3', 'a3', 'Chatbot para triagem de chamados de TI', 'Inteligência Artificial', ['chatbot', 'atendimento'], 'o2', B(['b2', 'b5'], -86), -95),
+    T('t4', 'a4', 'Rastreio de entregas para cooperativas', 'Engenharia de Software', ['logística', 'web'], null, [], -95),
+    T('t5', 'a5', 'Medição de consumo de energia em prédios públicos com sensores sem fio', 'Sistemas Embarcados e IoT', ['energia', 'sensores', 'IoT'], 'o3', B(['b2', 'b1'], -104), -110),
+    T('t6', 'a6', 'Sistema de reservas para laboratórios da universidade', 'Engenharia de Software', ['reservas', 'web'], 'o2', B(['b3', 'b1'], -85), -95),
+    T('t7', 'a7', 'Painel de indicadores para cooperativas de leite', 'Banco de Dados', ['indicadores', 'cooperativas'], 'o1', B(['b1', 'b3'], -150), -160),
+    T('t8', 'a8', 'Aplicativo de caronas para estudantes da universidade', 'Engenharia de Software', ['mobilidade', 'aplicativo móvel'], 'o1', B(['b2', 'b1'], -120), -130),
+    T('t9', 'a9', 'Controle de acesso a laboratórios com RFID', 'Sistemas Embarcados e IoT', ['RFID', 'controle de acesso'], 'o1', B(['b4', 'b5'], -100), -110),
+    T('t10', 'a10', 'Agendamento de consultas para unidades básicas de saúde', 'Engenharia de Software', ['saúde', 'agendamento', 'web'], 'o4', B(['b6', 'b2'], -87), -95)
+  ];
+  const tr = id => trabalhos.find(t => t.id === id), alunoNome = tid => nome(tr(tid).alunoId);
+  const sem = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  /* Substituição na banca da Marina: Renata saiu e Otávio entrou. */
+  tr('t3').banca[1].ate = dd(-50); tr('t3').banca.push({ id: 'b3', presidente: false, desde: dd(-50) });
+  /* Troca de orientação do Lucas: Sônia orientou até 60 dias atrás. */
+  tr('t6').orientadoresAnteriores.push({ id: 'o3', de: dd(-95), ate: dd(-60) });
+
+  const log = [], envios = [], feedbacks = [];
+  const L = (tid, autorId, data, txt) => log.push({ id: `g${log.length + 1}`, tid, autorId, data, txt });
+  const env = (tid, iid, dia, fora) => {
+    const n = envios.filter(e => e.tid === tid && e.iid === iid).length + 1, id = `n${envios.length + 1}`;
+    envios.push({ id, tid, iid, nome: `${sem(tituloDe(iid).split(' ')[0])}_${sem(alunoNome(tid)).replace(/ /g, '_')}${n > 1 ? `_v${n}` : ''}.pdf`, tam: 520000 + (envios.length * 389117) % 2400000, data: dd(dia, 9), fora: !!fora, decisao: null });
+    L(tid, tr(tid).alunoId, dd(dia, 9), `Entregou ${tituloDe(iid)} (versão ${n})${fora ? ', fora do prazo' : ''}`);
+    return id;
+  };
+  const av = (envioId, autorId, notas, dia, texto) => {
+    const e = envios.find(x => x.id === envioId), ficha = itens.find(i => i.id === e.iid).avaliador;
+    feedbacks.push({ id: `f${feedbacks.length + 1}`, tid: e.tid, iid: e.iid, envioId, autorId, tipo: 'avaliacao', ficha, criterios: notas, nota: notaFicha(ficha, notas), texto: texto || '', data: dd(dia, 15) });
+    L(e.tid, autorId, dd(dia, 15), `${nome(autorId)} avaliou ${tituloDe(e.iid)} (versão ${envios.filter(x => x.tid === e.tid && x.iid === e.iid).indexOf(e) + 1})`);
+  };
+  const decide = envioId => {
+    const e = envios.find(x => x.id === envioId), fs = feedbacks.filter(f => f.envioId === envioId);
+    const media = fs.reduce((a, f) => a + f.nota, 0) / fs.length, em = Math.max(...fs.map(f => f.data));
+    e.decisao = { media, em, ok: media >= PARAM_PADRAO.notaMinima };
+    L(e.tid, null, em, `${tituloDe(e.iid)} ${e.decisao.ok ? 'aprovada' : 'voltou para reelaboração'}, média ${media.toFixed(2).replace('.', ',')}`);
+  };
+  const comentario = (tid, iid, autorId, dia, texto) => feedbacks.push({ id: `f${feedbacks.length + 1}`, tid, iid, envioId: null, autorId, tipo: 'comentario', ficha: null, criterios: null, nota: null, texto, data: dd(dia, 17) });
+  const final = (tid, autorId, notas, dia, texto) => {
+    feedbacks.push({ id: `f${feedbacks.length + 1}`, tid, iid: 'final', envioId: null, autorId, tipo: 'final', ficha: 'final', criterios: notas, nota: notaFicha('final', notas), texto, data: dd(dia, 16) });
+    L(tid, autorId, dd(dia, 16), `${nome(autorId)} registrou a avaliação final`);
+  };
+  /* Etapa entregue e aprovada de uma vez: envio, notas e decisão. */
+  const etapa = (tid, iid, dia, notasPor) => { const e = env(tid, iid, dia); Object.keys(notasPor).forEach((autor, k) => av(e, autor, notasPor[autor], dia + 2 + k)); decide(e); return e; };
+  const parecer = (tid, resultado, dia, justificativa) => {
+    const t = tr(tid); t.pareceres.push({ id: `p${tid}${t.pareceres.length}`, resultado, justificativa, autorId: t.orientadorId, data: dd(dia, 11) });
+    L(tid, t.orientadorId, dd(dia, 11), `Parecer de admissibilidade: ${resultado === 'apto' ? 'Apto' : 'Não apto'} para defesa`);
+  };
+
+  trabalhos.forEach(t => {
+    L(t.id, 'c1', t.criado, 'TCC cadastrado pela coordenação');
+    if (t.orientadorId) L(t.id, 'c1', t.criado + 36e5, `Orientação definida: ${nome(t.orientadoresAnteriores.length ? t.orientadoresAnteriores[0].id : t.orientadorId)}`);
+  });
+  L('t6', 'c1', dd(-60), 'Orientação trocada: Sônia Krause → Rafael Dias. As orientações anteriores ficam no histórico.');
+  [['t1', -88], ['t2', -86], ['t3', -86], ['t5', -104], ['t6', -85], ['t7', -150], ['t8', -120], ['t9', -100], ['t10', -87]].forEach(([tid, d]) => {
+    const t = tr(tid), ini = t.banca.filter(m => m.desde === dd(d));
+    L(tid, 'c1', dd(d), `Banca confirmada: ${ini.map(m => nome(m.id) + (m.presidente ? ' (presidente)' : '')).join(', ')}`);
+  });
+  L('t3', 'c1', dd(-50), 'Banca alterada: sai Renata Scherer, que perde o acesso, e entra Otávio Reis');
+
+  /* Ana: Proposta reelaborada e aprovada, TCI aprovado, no TC2. */
+  const t1 = tr('t1');
+  t1.sugestoes.push({ id: 's1', profId: 'b1', porId: 'a1', data: dd(-91), status: 'aceita' }, { id: 's2', profId: 'b2', porId: 'a1', data: dd(-91), status: 'aceita' }, { id: 's3', profId: 'b2', porId: 'o1', data: dd(-90), status: 'aceita' });
+  let e = env('t1', 'e1', -75);
+  av(e, 'b1', [6, 6, 7, 6], -73, 'Objetivos amplos demais. Reduzir o escopo ao monitoramento de umidade.');
+  av(e, 'b2', [7, 6, 6, 7], -72, 'Faltou comparar com soluções que já existem no mercado.');
+  decide(e); t1.reelab.e1 = { prazo: emDias(-65), em: dd(-72, 15) };
+  comentario('t1', 'e1', 'o1', -72, 'Ana, vamos reduzir o escopo como a banca pediu. Conversamos na orientação.');
+  e = env('t1', 'e1', -66);
+  av(e, 'b1', [8, 8, 8, 8], -63, 'Escopo bem ajustado.');
+  av(e, 'b2', [9, 8, 8, 9], -62, 'Objetivos claros. Revisar o cronograma do TC2.');
+  decide(e);
+  e = env('t1', 'e2', -36);
+  av(e, 'b1', [9, 9, 8, 9], -31, 'Metodologia boa. Ajustar as referências para a ABNT.');
+  av(e, 'b2', [9, 9, 9, 9], -30, 'Referencial completo e bem organizado.');
+  decide(e);
+  /* Caio: TC1 aprovado e Desenvolvimento esperando a orientação. */
+  tr('t2').sugestoes.push({ id: 's4', profId: 'b3', porId: 'o1', data: dd(-88), status: 'aceita' });
+  etapa('t2', 'e1', -70, { b1: [8, 7, 8, 8], b3: [8, 8, 8, 8] });
+  etapa('t2', 'e2', -35, { b1: [8, 7, 8, 8], b3: [8, 9, 8, 8] });
+  env('t2', 'e3', -1);
+  /* Marina: TCI entregue fora do prazo e devolvido para reelaboração. */
+  etapa('t3', 'e1', -72, { b2: [8, 8, 8, 8], b5: [8, 7, 8, 8] });
+  e = env('t3', 'e2', -12, true);
+  av(e, 'b2', [6, 6, 6, 5], -6, 'Referencial curto e sem trabalhos recentes.');
+  av(e, 'b3', [6, 7, 6, 6], -3, 'A metodologia do capítulo 3 está confusa.');
+  decide(e); tr('t3').reelab.e2 = { prazo: emDias(4), em: dd(-3, 15) };
+  /* Pedro: sem orientação e sem banca, Proposta esperando a banca. */
+  tr('t4').sugestoes.push({ id: 's5', profId: 'b4', porId: 'a4', data: dd(-5), status: 'pendente', motivo: 'Pesquisa com logística.' }, { id: 's6', profId: 'b5', porId: 'a4', data: dd(-5), status: 'pendente', motivo: '' });
+  L('t4', 'a4', dd(-5), 'Sugeriu Fábio Kist e Renata Scherer para a banca');
+  env('t4', 'e1', -70);
+  /* Laura (contas aluno2, orientador2 e banca2): TC1 aprovado, Desenvolvimento ainda não entregue. */
+  etapa('t10', 'e1', -70, { b6: [8, 8, 7, 8], b2: [8, 8, 8, 8] });
+  etapa('t10', 'e2', -36, { b6: [8, 8, 8, 9], b2: [9, 8, 8, 8] });
+  /* Júlia: defesa realizada, falta a avaliação final do Davi. */
+  etapa('t5', 'e1', -100, { b2: [8, 8, 8, 8], b1: [8, 9, 8, 8] });
+  etapa('t5', 'e2', -80, { b2: [9, 8, 8, 9], b1: [8, 8, 8, 8] });
+  etapa('t5', 'e3', -60, { o3: [8, 8, 8, 8] });
+  etapa('t5', 'e4', -48, { o3: [8, 9, 8, 8] });
+  etapa('t5', 'e5', -35, { o3: [9, 8, 8, 9] });
+  parecer('t5', 'apto', -28, 'Texto completo, testes documentados e normas aplicadas.');
+  env('t5', 'e6', -22);
+  tr('t5').defesa = { data: emDias(-2), hora: '10:00', local: 'Sala 305, bloco 31', link: '', status: 'realizada', agendadaEm: dd(-20), realizadaEm: dd(-2, 12), historico: [] };
+  L('t5', 'o3', dd(-20), `Defesa agendada para ${dia(emDias(-2))}, 10:00, Sala 305, bloco 31`);
+  L('t5', 'o3', dd(-2, 12), 'Defesa registrada como realizada');
+  final('t5', 'b2', [9, 9, 10], -1, 'Apresentação segura e boas respostas na arguição.');
+  /* Lucas: Proposta reenviada fora do prazo, com uma das duas notas da banca. */
+  e = env('t6', 'e1', -70);
+  av(e, 'b3', [6, 5, 5, 6], -64, 'O problema não está delimitado.');
+  av(e, 'b1', [6, 6, 7, 6], -62, 'Falta definir quais laboratórios entram no sistema.');
+  decide(e); tr('t6').reelab.e1 = { prazo: emDias(-55), em: dd(-62, 15) };
+  e = env('t6', 'e1', -3, true);
+  av(e, 'b3', [8, 7, 8, 8], -1, 'Agora o problema está claro.');
+  /* Bianca: TCC aprovado e encerrado. */
+  etapa('t7', 'e1', -140, { b1: [8, 8, 8, 8], b3: [9, 8, 8, 9] });
+  etapa('t7', 'e2', -110, { b1: [9, 9, 8, 9], b3: [8, 9, 8, 8] });
+  etapa('t7', 'e3', -80, { o1: [9, 8, 8, 9] });
+  etapa('t7', 'e4', -65, { o1: [8, 9, 8, 8] });
+  etapa('t7', 'e5', -45, { o1: [9, 9, 9, 8] });
+  parecer('t7', 'apto', -40, 'Trabalho completo e pronto para a banca.');
+  env('t7', 'e6', -32);
+  tr('t7').defesa = { data: emDias(-12), hora: '14:00', local: 'Sala 210, bloco 31', link: '', status: 'realizada', agendadaEm: dd(-30), realizadaEm: dd(-12, 16), historico: [] };
+  L('t7', 'o1', dd(-30), `Defesa agendada para ${dia(emDias(-12))}, 14:00, Sala 210, bloco 31`);
+  L('t7', 'b1', dd(-12, 16), 'Defesa registrada como realizada');
+  final('t7', 'b1', [9, 9, 10], -12, 'Ótimo trabalho, com resultados aplicáveis às cooperativas.');
+  final('t7', 'b3', [9, 8, 9], -11, 'Boa apresentação. A conclusão poderia discutir melhor as limitações.');
+  Object.assign(tr('t7'), { resultado: 'aprovado', media: 9, encerradoEm: dd(-11, 16) });
+  L('t7', null, dd(-11, 16), 'Resultado final: Aprovado, média 9,00. TCC encerrado.');
+  /* Tomás: parecer Não apto, Documento final refeito, defesa agendada e remarcada. */
+  etapa('t8', 'e1', -110, { b2: [8, 8, 8, 8], b1: [8, 7, 8, 8] });
+  etapa('t8', 'e2', -90, { b2: [8, 9, 8, 8], b1: [8, 8, 8, 8] });
+  etapa('t8', 'e3', -60, { o1: [8, 8, 8, 8] });
+  etapa('t8', 'e4', -45, { o1: [7, 8, 7, 8] });
+  etapa('t8', 'e5', -24, { o1: [7, 8, 7, 8] });
+  parecer('t8', 'nao', -20, 'Faltam os resultados dos testes de carga no capítulo 5.');
+  tr('t8').reelab.e5 = { prazo: emDias(-13), em: dd(-20, 11) };
+  etapa('t8', 'e5', -14, { o1: [8, 9, 8, 8] });
+  parecer('t8', 'apto', -6, 'Os testes de carga foram incluídos e analisados.');
+  env('t8', 'e6', -4);
+  tr('t8').defesa = { data: emDias(9), hora: '14:00', local: 'Auditório do bloco 53', link: '', status: 'agendada', agendadaEm: dd(-5), historico: [{ data: emDias(7), hora: '09:00', local: 'Auditório do bloco 53', em: dd(-3) }] };
+  L('t8', 'o1', dd(-5), `Defesa agendada para ${dia(emDias(7))}, 09:00, Auditório do bloco 53`);
+  L('t8', 'o1', dd(-3), `Defesa remarcada: ${dia(emDias(7))}, 09:00 → ${dia(emDias(9))}, 14:00`);
+  /* Gustavo: Documento final aprovado, esperando o parecer. */
+  etapa('t9', 'e1', -95, { b4: [8, 8, 8, 8], b5: [8, 9, 8, 8] });
+  etapa('t9', 'e2', -75, { b4: [9, 8, 8, 9], b5: [8, 8, 8, 8] });
+  etapa('t9', 'e3', -50, { o1: [8, 8, 8, 8] });
+  etapa('t9', 'e4', -30, { o1: [8, 9, 8, 8] });
+  etapa('t9', 'e5', -8, { o1: [9, 8, 8, 9] });
+
+  const O = (tid, autorId, n, presente, assuntos, encaminhamentos) => ({ id: `o${tid}${n}`, tid, autorId, data: emDias(n), presente, assuntos, encaminhamentos, registrado: dd(n, 18) });
+  const orientacoes = [
+    O('t1', 'o1', -80, true, 'Definição do tema e do problema.', 'Ler dois TCs da biblioteca sobre irrigação e trazer o recorte.'),
+    O('t1', 'o1', -70, true, 'Ajustes pedidos pela banca na Proposta.', 'Reduzir o escopo e reescrever os objetivos até a nova entrega.'),
+    O('t1', 'o1', -45, false, '', ''),
+    O('t1', 'o1', -12, true, 'Fechamento do TCI e plano do TC2.', 'Montar a arquitetura do aplicativo.'),
+    O('t1', 'o1', -5, true, 'Arquitetura do aplicativo e escolha dos sensores.', 'Enviar o diagrama de componentes antes da próxima reunião.'),
+    O('t2', 'o1', -20, true, 'Conjunto de imagens e rotulagem.', 'Rotular 500 imagens de falhas antes da entrega do desenvolvimento.'),
+    O('t3', 'o2', -60, true, 'Recorte do chatbot.', 'Levantar os chamados mais comuns do setor de TI.'),
+    O('t3', 'o2', -20, true, 'Referencial teórico.', 'Incluir trabalhos publicados de 2023 a 2025.'),
+    O('t5', 'o3', -55, true, 'Instalação dos sensores no prédio piloto.', 'Coletar duas semanas de dados.'),
+    O('t6', 'o3', -75, true, 'Escolha do tema.', 'Conversar com o setor de laboratórios.'),
+    O('t6', 'o2', -40, true, 'Reescrita da Proposta.', 'Delimitar o problema a um laboratório.'),
+    O('t8', 'o1', -18, true, 'Testes de carga pedidos no parecer.', 'Rodar os testes com 200 usuários e incluir no capítulo 5.'),
+    O('t9', 'o1', -10, true, 'Revisão final do texto.', 'Corrigir as figuras do capítulo 4.'),
+    O('t10', 'o4', -15, true, 'Plano do TC2 e telas do agendamento.', 'Montar o protótipo das telas antes da entrega do desenvolvimento.')
+  ];
+  orientacoes.forEach(o => L(o.tid, o.autorId, o.registrado, `Orientação de ${dia(o.data)} registrada${o.presente ? '' : ' (ausência)'}`));
+
   const biblioteca = ACERVO.map((c, i) => ({
     id: `l${i + 1}`, titulo: c[0], autor: c[1], orientador: c[2], curso: c[3], area: c[4], ano: c[5], paginas: c[6], palavras: c[7], resumo: c[8], downloads: c[9],
     banca: PARES_BANCA[i % 3], defesa: `${c[5]}-${i % 2 ? '12' : '07'}-${String(3 + (i * 3) % 24).padStart(2, '0')}`, status: 'publicado', enviadoPor: null
@@ -42,83 +266,49 @@ function exemplo() {
     palavras: ['assistente de voz', 'bibliotecas'], resumo: 'Desenvolve um assistente que responde perguntas sobre o acervo e avalia a precisão das respostas.', downloads: 0,
     banca: ['Davi Antunes', 'Lia Ferreira'], defesa: emDias(-20), status: 'pendente', enviadoPor: 'o1'
   });
+  let nv = 0;
+  const A = (para, n, txt, link) => ({ id: `v${++nv}`, para, txt, link, data: dd(n, 12) });
   return {
-    usuarios: [
-      pessoaBase('a1', 'aluno', 'Ana Lima', 'aluno', 'Ciência da Computação'),
-      pessoaBase('a2', 'caio', 'Caio Souza', 'aluno', 'Engenharia de Computação'),
-      pessoaBase('a3', 'marina', 'Marina Rocha', 'aluno', 'Ciência da Computação'),
-      pessoaBase('a4', 'pedro', 'Pedro Nunes', 'aluno', 'Ciência da Computação'),
-      pessoaBase('a5', 'julia', 'Júlia Prass', 'aluno', 'Engenharia de Computação'),
-      pessoaBase('a6', 'lucas', 'Lucas Weber', 'aluno', 'Ciência da Computação'),
-      pessoaBase('o1', 'orientador', 'Paula Mendes', 'orientador', 'Ciência da Computação'),
-      pessoaBase('o2', 'rafael', 'Rafael Dias', 'orientador', 'Ciência da Computação'),
-      pessoaBase('o3', 'sonia', 'Sônia Krause', 'orientador', 'Engenharia de Computação'),
-      pessoaBase('c1', 'coordenador', 'Marta Vieira', 'coordenador', 'Ciência da Computação'),
-      pessoaBase('b1', 'banca', 'Davi Antunes', 'banca', 'Ciência da Computação'),
-      pessoaBase('b2', 'lia', 'Lia Ferreira', 'banca', 'Engenharia de Computação'),
-      pessoaBase('b3', 'otavio', 'Otávio Reis', 'banca', 'Ciência da Computação')
-    ],
-    trabalhos: [
-      { id: 't1', alunoId: 'a1', tema: 'Aplicativo de monitoramento de irrigação para pequenas propriedades', orientadorId: 'o1', bancaIds: ['b1', 'b2'] },
-      { id: 't2', alunoId: 'a2', tema: 'Detecção de falhas em esteiras industriais com visão computacional', orientadorId: 'o1', bancaIds: ['b1', 'b3'] },
-      { id: 't3', alunoId: 'a3', tema: 'Chatbot para triagem de chamados de TI', orientadorId: 'o2', bancaIds: [] },
-      { id: 't4', alunoId: 'a4', tema: 'Rastreio de entregas para cooperativas', orientadorId: null, bancaIds: [] },
-      { id: 't5', alunoId: 'a5', tema: 'Medição de consumo de energia em prédios públicos com sensores sem fio', orientadorId: 'o3', bancaIds: ['b2'] },
-      { id: 't6', alunoId: 'a6', tema: 'Sistema de reservas para laboratórios da universidade', orientadorId: 'o2', bancaIds: [] }
-    ],
-    itens: [
-      { id: 'e1', titulo: 'Proposta', fase: 'TC1', prazo: emDias(-70), descricao: 'Tema, problema, objetivos e cronograma.' },
-      { id: 'e2', titulo: 'TCI', fase: 'TC1', prazo: emDias(-35), descricao: 'Referencial teórico e metodologia.' },
-      { id: 'e3', titulo: 'Desenvolvimento e implementação', fase: 'TC2', prazo: emDias(5), descricao: 'Versão funcional do projeto e relatório de andamento.' },
-      { id: 'e4', titulo: 'Testes e validações', fase: 'TC2', prazo: emDias(21), descricao: 'Plano de testes e resultados.' },
-      { id: 'e5', titulo: 'Documento final', fase: 'TC2', prazo: emDias(35), descricao: 'Texto completo do trabalho.' },
-      { id: 'e6', titulo: 'Entrega para a banca', fase: 'TC2', prazo: emDias(45), descricao: 'Versão que vai para a defesa.' }
-    ],
-    envios: [
-      { id: 'n1', tid: 't1', iid: 'e1', nome: 'Proposta_Ana_Lima.pdf', tam: 842000, data: dd(-71) },
-      { id: 'n2', tid: 't1', iid: 'e2', nome: 'TCI_Ana_Lima.pdf', tam: 2310000, data: dd(-36) },
-      { id: 'n3', tid: 't2', iid: 'e1', nome: 'Proposta_Caio_Souza.pdf', tam: 760000, data: dd(-70) },
-      { id: 'n4', tid: 't2', iid: 'e2', nome: 'TCI_Caio_Souza.docx', tam: 1540000, data: dd(-35) },
-      { id: 'n5', tid: 't2', iid: 'e3', nome: 'Desenvolvimento_Caio_Souza.zip', tam: 18400000, data: dd(-1) },
-      { id: 'n6', tid: 't3', iid: 'e1', nome: 'Proposta_Marina_Rocha.pdf', tam: 690000, data: dd(-72) },
-      { id: 'n7', tid: 't3', iid: 'e2', nome: 'TCI_Marina_Rocha.pdf', tam: 1980000, data: dd(-34) },
-      { id: 'n8', tid: 't4', iid: 'e1', nome: 'Proposta_Pedro_Nunes.pdf', tam: 610000, data: dd(-70) },
-      { id: 'n9', tid: 't5', iid: 'e1', nome: 'Proposta_Julia_Prass.pdf', tam: 720000, data: dd(-71) },
-      { id: 'n10', tid: 't5', iid: 'e2', nome: 'TCI_Julia_Prass.pdf', tam: 2050000, data: dd(-36) },
-      { id: 'n11', tid: 't6', iid: 'e1', nome: 'Proposta_Lucas_Weber.pdf', tam: 655000, data: dd(-70) }
-    ],
-    feedbacks: [
-      { id: 'f1', tid: 't1', iid: 'e1', autorId: 'o1', nota: 8.5, texto: 'Problema bem delimitado. Faltou citar trabalhos parecidos na justificativa.', data: dd(-64) },
-      { id: 'f2', tid: 't1', iid: 'e1', autorId: 'b1', nota: 8, texto: 'Os objetivos estão claros. Revisar o cronograma do TC2.', data: dd(-62) },
-      { id: 'f3', tid: 't1', iid: 'e2', autorId: 'o1', nota: 9, texto: 'Metodologia boa. Ajustar as referências para a ABNT antes do TC2.', data: dd(-30) },
-      { id: 'f4', tid: 't2', iid: 'e1', autorId: 'o1', nota: 7.5, texto: 'Definir melhor o conjunto de imagens que vai ser usado.', data: dd(-63) },
-      { id: 'f5', tid: 't2', iid: 'e2', autorId: 'b1', nota: 7, texto: 'Falta comparar com pelo menos dois métodos existentes.', data: dd(-29) },
-      { id: 'f6', tid: 't3', iid: 'e1', autorId: 'o2', nota: 8, texto: 'Bom recorte. Limitar o chatbot a um setor na primeira versão.', data: dd(-65) }
-    ],
+    param: Object.assign({}, PARAM_PADRAO),
+    usuarios, trabalhos, itens, envios, feedbacks, orientacoes, log,
     conversas: [
       { id: 'c1', participantes: ['a1', 'o1'] }, { id: 'c2', participantes: ['a2', 'o1'] }, { id: 'c3', participantes: ['a3', 'o2'] },
       { id: 'c4', participantes: ['a1', 'a2'] }, { id: 'c5', participantes: ['o1', 'c1'] }, { id: 'c6', participantes: ['b1', 'c1'] }, { id: 'c7', participantes: ['a4', 'c1'] }
     ],
     mensagens: [
-      { id: 'm1', cid: 'c1', autorId: 'o1', texto: 'Ana, li o TCI. Pode seguir para a implementação.', data: dd(-6) },
-      { id: 'm2', cid: 'c1', autorId: 'a1', texto: 'Obrigada, professora! Posso mandar a arquitetura antes da entrega?', data: dd(-6) + 36e5 },
-      { id: 'm3', cid: 'c1', autorId: 'o1', texto: 'Pode sim. Manda por aqui e a gente fecha na reunião.', data: dd(-1) },
+      { id: 'm1', cid: 'c1', autorId: 'o1', texto: 'Ana, li o TCI. Pode seguir para a implementação.', data: da(-6) },
+      { id: 'm2', cid: 'c1', autorId: 'a1', texto: 'Obrigada, professora! Posso mandar a arquitetura antes da entrega?', data: da(-6) + 36e5 },
+      { id: 'm3', cid: 'c1', autorId: 'o1', texto: 'Pode sim. Manda por aqui e a gente fecha na reunião.', data: da(-1) },
       { id: 'm4', cid: 'c2', autorId: 'a2', texto: 'Professora, enviei o desenvolvimento ontem. Consegue olhar até sexta?', data: agora - 72e5 },
-      { id: 'm5', cid: 'c3', autorId: 'o2', texto: 'Marina, faltou o feedback do TCI. Mando até amanhã.', data: dd(-2) },
-      { id: 'm6', cid: 'c4', autorId: 'a2', texto: 'Ana, qual modelo de referência tu usou no TCI?', data: dd(-3) },
-      { id: 'm7', cid: 'c4', autorId: 'a1', texto: 'O da biblioteca, o TC da Fernanda Moraes ajudou bastante.', data: dd(-3) + 18e5 },
-      { id: 'm8', cid: 'c5', autorId: 'c1', texto: 'Paula, consegue pegar mais um orientando este semestre?', data: dd(-4) },
-      { id: 'm9', cid: 'c5', autorId: 'o1', texto: 'Consigo um. Qual é o tema?', data: dd(-4) + 72e5 },
-      { id: 'm10', cid: 'c6', autorId: 'c1', texto: 'Davi, liberei teu acesso aos trabalhos da Ana e do Caio.', data: dd(-8) },
-      { id: 'm11', cid: 'c7', autorId: 'a4', texto: 'Professora, ainda estou sem orientação definida.', data: dd(-1) }
+      { id: 'm5', cid: 'c3', autorId: 'o2', texto: 'Marina, vi as notas da banca no TCI. Vamos revisar juntos amanhã.', data: da(-2) },
+      { id: 'm6', cid: 'c4', autorId: 'a2', texto: 'Ana, qual modelo de referência tu usou no TCI?', data: da(-3) },
+      { id: 'm7', cid: 'c4', autorId: 'a1', texto: 'O da biblioteca, o TC da Fernanda Moraes ajudou bastante.', data: da(-3) + 18e5 },
+      { id: 'm8', cid: 'c5', autorId: 'c1', texto: 'Paula, consegue pegar mais um orientando este semestre?', data: da(-4) },
+      { id: 'm9', cid: 'c5', autorId: 'o1', texto: 'Consigo um. Qual é o tema?', data: da(-4) + 72e5 },
+      { id: 'm10', cid: 'c6', autorId: 'c1', texto: 'Davi, confirmei tua participação nas bancas da Ana e do Caio.', data: da(-8) },
+      { id: 'm11', cid: 'c7', autorId: 'a4', texto: 'Professora, ainda estou sem orientação definida.', data: da(-1) }
     ],
     reunioes: [
-      { id: 'r1', tid: 't1', data: emDias(3), hora: '14:00', assunto: 'Revisar a arquitetura do aplicativo', status: 'aceita' },
-      { id: 'r2', tid: 't2', data: emDias(2), hora: '16:30', assunto: 'Dúvida sobre os testes', status: 'pendente' },
-      { id: 'r3', tid: 't1', data: emDias(-12), hora: '10:00', assunto: 'Fechamento do TCI', status: 'aceita' }
+      { id: 'r1', tid: 't1', orientadorId: 'o1', data: emDias(3), hora: '14:00', assunto: 'Revisar a arquitetura do aplicativo', status: 'aceita', link: 'https://meet.google.com/exe-mplo-abc' },
+      { id: 'r2', tid: 't2', orientadorId: 'o1', data: emDias(2), hora: '16:30', assunto: 'Dúvida sobre os testes', status: 'pendente', link: '' },
+      { id: 'r3', tid: 't1', orientadorId: 'o1', data: emDias(-12), hora: '10:00', assunto: 'Fechamento do TCI', status: 'aceita', link: '' },
+      { id: 'r4', tid: 't9', orientadorId: 'o1', data: emDias(3), hora: '14:30', assunto: 'Preparação para a defesa', status: 'pendente', link: '' },
+      { id: 'r5', tid: 't3', orientadorId: 'o2', data: emDias(1), hora: '09:00', assunto: 'Reelaboração do TCI', status: 'aceita', link: '' }
     ],
+    avisos: [
+      A(['a1'], -30, 'TCI aprovado pela banca, média 8,85.', '#/entregas/t1/e2'),
+      A(['a1'], -5, `Paula Mendes registrou a orientação de ${dia(emDias(-5))}.`, '#/tcc/t1/orientacoes'),
+      A(['a1'], -2, `Reunião de ${dia(emDias(3))}, 14:00, aceita pela orientação.`, '#/agenda'),
+      A(['o1'], -1, 'Caio Souza entregou Desenvolvimento e implementação (versão 1).', '#/entregas/t2/e3'),
+      A(['o1'], -2, 'Documento final de Gustavo Rhoden aprovado. Falta o parecer de admissibilidade.', '#/tcc/t9/defesa'),
+      A(['b1'], -2, 'Defesa de Júlia Prass registrada. Falta a sua avaliação final.', '#/tcc/t5/defesa'),
+      A(['b1'], -3, 'Lucas Weber entregou a versão 2 da Proposta.', '#/entregas/t6/e1'),
+      A(['c1'], -5, 'Pedro Nunes sugeriu 2 professores para a banca.', '#/banca'),
+      A(['a3'], -3, `O TCI voltou para reelaboração. Novo prazo: ${dia(emDias(4))}.`, '#/entregas/t3/e2')
+    ],
+    vistos: {},
     biblioteca,
     salvos: { a1: ['l2', 'l6'] },
-    leitura: { 'a1:c1': dd(-2), 'o1:c1': agora, 'o1:c2': dd(-1), 'o2:c3': agora, 'a3:c3': dd(-3), 'a1:c4': agora, 'a2:c4': agora, 'o1:c5': agora, 'c1:c5': agora, 'c1:c6': agora, 'b1:c6': agora, 'a4:c7': agora }
+    leitura: { 'a1:c1': da(-2), 'o1:c1': agora, 'o1:c2': da(-1), 'o2:c3': agora, 'a3:c3': da(-3), 'a1:c4': agora, 'a2:c4': agora, 'o1:c5': agora, 'c1:c5': agora, 'c1:c6': agora, 'b1:c6': agora, 'a4:c7': agora }
   };
 }
