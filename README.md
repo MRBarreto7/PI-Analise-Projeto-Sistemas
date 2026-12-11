@@ -17,6 +17,3 @@ Sistema para acompanhar o processo de TCC, do cadastro e definição de prazos a
 - Parte 4 — Classes, regras, interfaces e testes: consolidada e revisada na [documentação da Parte 5](docs/PI5/README.md)
 
 A documentação da Parte 3 é mantida como histórico; a versão atualizada da arquitetura, com a stack definida no ADR-003, está em [docs/PI5/ARQUITETURA.md](docs/PI5/ARQUITETURA.md).
-
-## Uso de ferramentas
-O protótipo, a análise, os modelos e a documentação das Partes 1 a 5 foram produzidos pelo grupo. Na consolidação final, usamos um assistente de IA (Claude) para revisar a redação da documentação, padronizar o catálogo de mensagens e automatizar os retestes do protótipo.
