@@ -133,7 +133,7 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 |---|---|---|---|---|
 | Etapa | referência | Sim | modelo padrão | M01/M02; M07 se conflito |
 | prazo | data/hora | Sim | ordem cronológica | M01/M02; M07 se conflito |
-| prazo de avaliação/reelaboração | inteiro em dias | Sim | positivo, padrão 7 proposto | M01/M02; M07 se conflito |
+| prazo de avaliação/reelaboração | inteiro em dias | Sim | inteiro de 1 a 30, padrão 7 | M01/M02; M07 se conflito |
 
 **Ações:** Salvar calendário; ajustar prazo autorizado.
 
