@@ -1,0 +1,64 @@
+@startuml
+title Especificação-alvo — casos de uso
+left to right direction
+actor Aluno as A
+actor Orientador as O
+actor Coordenacao as C
+actor Avaliador as B
+actor "Sistema (rotinas automáticas)" as S
+rectangle "Sistema de Gestão de TCC" {
+usecase "UC01 Cadastrar usuário" as U1
+usecase "UC02 Cadastrar TCC e vincular" as U2
+usecase "UC03 Gerenciar etapas e prazos" as U3
+usecase "UC04 Registrar orientação" as U4
+usecase "UC05 Registrar entrega" as U5
+usecase "UC06 Avaliar entrega" as U6
+usecase "UC07 Emitir parecer de admissibilidade" as U7
+usecase "UC08 Sugerir e confirmar banca" as U8
+usecase "UC09 Registrar avaliação final" as U9
+usecase "UC10 Acompanhar TCC" as U10
+usecase "UC11 Agendar e registrar defesa" as U11
+usecase "UC12 Avisos de prazo" as U12
+usecase "UC13 Indicadores e relatórios" as U13
+usecase "UC14 Transitar TC1 para TC2" as U14
+usecase "UC15 Autenticar" as U15
+}
+C -- U1
+C -- U2
+O -- U3
+C -- U3
+O -- U4
+A -- U5
+O -- U6
+B -- U6
+O -- U7
+A -- U8
+O -- U8
+C -- U8
+B -- U9
+A -- U10
+O -- U10
+C -- U10
+B -- U10
+O -- U11
+C -- U11
+S -- U12
+A -- U12
+O -- U12
+C -- U13
+S -- U14
+O -- U14
+C -- U14
+A -- U15
+O -- U15
+C -- U15
+B -- U15
+note right of U8
+Confirmação pela coordenação
+antes da avaliação da proposta.
+end note
+note right of U11
+Exige banca confirmada e parecer Apto.
+Coordenação registra realização.
+end note
+@enduml

@@ -1,0 +1,17 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad=.25, nodesep=.28, ranksep=.7, labelloc=t, fontsize=20, fontname="DejaVu Sans", label="Arquitetura-alvo — implantação"];
+node [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#eef4fb", color="#466482"];
+edge [color="#60758a", fontname="DejaVu Sans", fontsize=9];
+Browser [label="Navegador Web", shape=box3d];
+WebHost [label="Hospedagem estática HTTPS\n(Vercel)", shape=box3d];
+Runtime [label="Node.js LTS / Express", shape=box3d];
+Adapter [label="Adaptador Calendar / Meet", shape=note];
+PG [label="PostgreSQL", shape=cylinder];
+ObjectStorage [label="Armazenamento de objetos privado\n(S3 compatível)", shape=oval];
+Google [label="Google Calendar API / Meet", shape=oval];
+Browser -> WebHost [style=solid, arrowhead=none, label="HTTPS"];
+Browser -> Runtime [style=solid, arrowhead=none, label="HTTPS / JSON / multipart"];
+Runtime -> PG [style=solid, arrowhead=none, label="SQL / TCP com TLS (pg)"];
+Runtime -> ObjectStorage [style=solid, arrowhead=none, label="HTTPS"];
+Adapter -> Google [style=solid, arrowhead=none, label="HTTPS / OAuth"];
+}

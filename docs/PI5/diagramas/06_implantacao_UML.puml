@@ -1,0 +1,35 @@
+@startuml
+title Arquitetura-alvo — implantação
+left to right direction
+skinparam componentStyle uml2
+node "Dispositivo do usuário" <<device>> as Client {
+  node "Navegador Web" <<executionEnvironment>> as Browser
+}
+node "Hospedagem estática HTTPS
+(Vercel)" <<server>> as WebHost {
+  artifact "Frontend HTML / CSS / JS" as Front
+}
+node "Servidor de aplicação
+(PaaS ou contêiner a definir)" <<server>> as AppHost {
+  node "Node.js LTS / Express" <<executionEnvironment>> as Runtime {
+    artifact "API REST + módulos de domínio" as Back
+    artifact "Rotina de avisos" as Job
+    artifact "Adaptador Calendar / Meet" as Adapter
+  }
+}
+node "Servidor de dados privado" <<server>> as DbHost {
+  database "PostgreSQL" as PG
+}
+cloud "Armazenamento de objetos privado
+(S3 compatível)" as ObjectStorage
+cloud "Google Calendar API / Meet" as Google
+Browser -- WebHost : HTTPS
+Browser -- Runtime : HTTPS / JSON / multipart
+Runtime -- PG : SQL / TCP com TLS (pg)
+Runtime -- ObjectStorage : HTTPS
+Adapter -- Google : HTTPS / OAuth
+note bottom of AppHost
+  Arquitetura-alvo (ADR-003).
+  O protótipo atual está no diagrama 09.
+end note
+@enduml

@@ -1,0 +1,78 @@
+@startuml
+title Arquitetura-alvo — componentes
+left to right direction
+skinparam componentStyle uml2
+actor "Aluno / Orientador / Coordenação / Banca" as User
+component "Interface Web" as Web
+package "Backend — monolito modular Node.js / Express" {
+  component "API HTTP / Aplicação" as API
+  component "Autenticação e autorização" as Auth
+  component "Gestão de usuários" as Users
+  component "TCC e etapas" as TCC
+  component "Entregas e versões" as Ent
+  component "Orientações e avaliações" as Ava
+  component "Bancas e defesa" as Ban
+  component "Avisos" as Avis
+  component "Relatórios" as Rel
+  component "Rotina agendada" as Job
+  component "Persistência" as Repo
+  component "Adaptador de arquivos" as File
+  component "Adaptador de agenda" as Agenda
+  () "IAPI" as IAPI
+  () "IAutorizacao" as IAuth
+  () "IUsuarios" as IUsers
+  () "ITCC" as ITCC
+  () "IEntregas" as IEnt
+  () "IAvaliacoes" as IAva
+  () "IBancas" as IBan
+  () "IAvisos" as IAvis
+  () "IRelatorios" as IRel
+  () "IRepositorio" as IRepo
+  () "IArquivos" as IFile
+  () "IAgenda" as IAgenda
+}
+database "PostgreSQL" as DB
+cloud "Objetos privados (S3 compatível)" as Storage
+cloud "Google Calendar / Meet" as Google
+User --> Web : HTTPS
+API -- IAPI
+Auth -- IAuth
+Users -- IUsers
+TCC -- ITCC
+Ent -- IEnt
+Ava -- IAva
+Ban -- IBan
+Avis -- IAvis
+Rel -- IRel
+Repo -- IRepo
+File -- IFile
+Agenda -- IAgenda
+Web ..> IAPI : <<use>>
+API ..> IAuth : <<use>>
+API ..> IUsers : <<use>>
+API ..> ITCC : <<use>>
+API ..> IEnt : <<use>>
+API ..> IAva : <<use>>
+API ..> IBan : <<use>>
+API ..> IAvis : <<use>>
+API ..> IRel : <<use>>
+Job ..> IAvis : <<use>>
+Auth ..> IRepo : <<use>>
+Users ..> IRepo : <<use>>
+TCC ..> IRepo : <<use>>
+Ent ..> IRepo : <<use>>
+Ava ..> IRepo : <<use>>
+Ban ..> IRepo : <<use>>
+Avis ..> IRepo : <<use>>
+Rel ..> IRepo : <<use>>
+Ent ..> IFile : <<use>>
+Ban ..> IAgenda : <<use>>
+Repo --> DB : SQL / TLS
+File --> Storage : HTTPS
+Agenda --> Google : HTTPS / OAuth
+note bottom of API
+  Orquestra autorização e regras entre módulos.
+  Círculos = interfaces fornecidas;
+  dependências tracejadas = uso de contratos.
+end note
+@enduml

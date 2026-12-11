@@ -1,0 +1,19 @@
+@startuml
+ title Implantação do protótipo — informada pelo desenvolvedor
+ node "Vercel (hospedagem estática)" as V {
+ artifact "HTML / CSS / JavaScript" as F
+ }
+ node "Dispositivo do usuário" {
+ node "Navegador" as N {
+ artifact "Interface, regras e login simulado" as J
+ database "localStorage" as L
+ database "IndexedDB" as I
+ J --> L : dados
+ J --> I : arquivos
+ }
+ }
+ N -- V : HTTPS
+ note bottom of N
+ Sem backend ou sincronização entre dispositivos.
+ end note
+ @enduml

@@ -1,0 +1,45 @@
+@startuml
+title Arquitetura-alvo — pacotes conceituais
+package "br.unisc.gestaotcc (namespace conceitual)" {
+ package "web" as WEB
+ package "aplicacao" as APP
+ package "autenticacao" as AUT
+ package "usuarios" as USU
+ package "tcc" as TCC
+ package "etapas" as ETA
+ package "entregas" as ENT
+ package "orientacoes" as ORI
+ package "avaliacoes" as AVA
+ package "bancas" as BAN
+ package "defesa" as DEF
+ package "notificacoes" as NOT
+ package "relatorios" as REL
+ package "persistencia" as PER
+ package "integracoes" as INT
+}
+WEB ..> APP
+APP ..> AUT
+APP ..> USU
+APP ..> TCC
+APP ..> ETA
+APP ..> ENT
+APP ..> ORI
+APP ..> AVA
+APP ..> BAN
+APP ..> DEF
+APP ..> NOT
+APP ..> REL
+AUT ..> PER
+USU ..> PER
+TCC ..> PER
+ETA ..> PER
+ENT ..> PER
+ORI ..> PER
+AVA ..> PER
+BAN ..> PER
+DEF ..> PER
+NOT ..> PER
+REL ..> PER
+ENT ..> INT
+DEF ..> INT
+@enduml
