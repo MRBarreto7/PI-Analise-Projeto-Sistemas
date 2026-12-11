@@ -16,7 +16,7 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 | Campo | Tipo/formato | Obrigatoriedade | Validação/limite | Mensagem |
 |---|---|---|---|---|
-| Login | texto | Sim | identificação cadastrada; formato a confirmar | M01/M02 |
+| Login | texto | Sim | login cadastrado (3 a 20 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado) | M01/M02 |
 | Senha | texto protegido | Sim | não vazia | M01/M02 |
 
 **Ações:** Entrar; mostrar senha; recuperar senha (MSG-003). Sair pertence à sessão autenticada.
@@ -127,7 +127,7 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 | Data | data | Sim | não futura | M01/M02; M07 se conflito |
 | presença | booleano | Sim | presente/ausente | M01/M02; M07 se conflito |
 | assuntos | texto | Condicional | obrigatório se presente | M01/M02; M07 se conflito |
-| encaminhamentos | texto | Não | limite a definir | M01/M02; M07 se conflito |
+| encaminhamentos | texto | Não | texto livre, sem limite | M01/M02; M07 se conflito |
 
 **Ações:** Registrar; consultar histórico.
 
@@ -145,7 +145,7 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 |---|---|---|---|---|
 | Arquivo | arquivo | Condicional | PDF, DOCX ou ZIP até 25 MB | M01/M02; M07 se conflito |
 | link | URL | Condicional | válido, arquivo ou link exigido | M01/M02; M07 se conflito |
-| descrição | texto | Não | limite a definir | M01/M02; M07 se conflito |
+| descrição | texto | Não | até 160 caracteres | M01/M02; M07 se conflito |
 | versão | inteiro | Leitura | incremental | — |
 
 **Ações:** Enviar; consultar versões; baixar.
@@ -374,7 +374,7 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 | Campo | Tipo/formato | Obrigatoriedade | Validação/limite | Mensagem |
 |---|---|---|---|---|
-| Busca | texto | Não | limite a definir | M01/M02; M07 se conflito |
+| Busca | texto | Não | texto livre (título, autor ou palavra-chave) | M01/M02; M07 se conflito |
 | filtro | seleção | Não | opções da própria lista | M01/M02; M07 se conflito |
 
 **Ações:** Pesquisar; consultar autorizados.

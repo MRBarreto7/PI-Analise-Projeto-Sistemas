@@ -1,5 +1,5 @@
-# Permissões e navegação — especificação-alvo
-Base: REQUISITOS.md, seção 2, e INTERFACES.md. A = aluno; O = orientador; C = coordenação; B = banca. — = não autorizado para a operação indicada. Vínculos são obrigatórios onde indicados; não constituem prova de autorização no servidor.
+# Permissões e navegação
+Base: REQUISITOS.md, seção 2, e INTERFACES.md. A = aluno; O = orientador; C = coordenação; B = banca. — = não autorizado para a operação indicada. Onde a célula indica um vínculo (próprio, orientandos, atribuídos), a operação só vale para os TCCs desse vínculo.
 
 | Operação | A | O | C | B |
 |---|---|---|---|---|
@@ -18,14 +18,14 @@ Base: REQUISITOS.md, seção 2, e INTERFACES.md. A = aluno; O = orientador; C = 
 | Biblioteca e bate-papo | Sim | Sim | Sim | Sim |
 | Consultar indicadores gerais | — | — | Sim | — |
 
-Limitação histórica DEF02: código revisado contém filtros por vínculo; correção aguarda reteste. Agendamento e registro de defesa divergem da matriz-alvo (DEF04 e DEF05). Acesso de aluno a TCC alheio bloqueado conforme relato E25; não prova segurança de API. Permissões esperadas aprovadas pelo grupo em 10/12/2026; isolamento de banca aguarda reteste.
+A matriz foi verificada no protótipo: acesso do aluno a TCC alheio (E25), isolamento da banca (E43), agendamento pela orientação e pela coordenação (E37, E38) e registro da defesa exclusivo da coordenação (E40–E42). Na arquitetura-alvo, as mesmas regras são validadas no servidor (ADR-002).
 
 ## Mapa de navegação
-Mapa derivado da especificação, não de rotas verificadas. As setas representam destinos funcionais, inclusive abas.
+As setas representam os destinos de cada tela, inclusive abas.
 
 - UI01 → UI02 (aluno) → UI15 → UI08 (entregas), UI11 (banca), UI20 (histórico); UI19 (agenda), UI21 (biblioteca), UI22 (chat).
 - UI01 → UI16 (orientador) → UI15 → UI07 (orientações), UI09 (avaliação), UI10 (parecer), UI11 (sugestão), UI12 (defesa); UI19 (agenda).
-- UI01 → UI03 (coordenação) → UI04 (usuários), UI05 (TCCs), UI06 (prazos), UI11 (banca), UI12 (defesa; alvo), UI19 (agenda), UI20 (histórico).
+- UI01 → UI03 (coordenação) → UI04 (usuários), UI05 (TCCs), UI06 (prazos), UI11 (banca), UI12 (defesa), UI19 (agenda), UI20 (histórico).
 - UI01 → UI17 (banca) → UI09 (avaliação), UI18 (defesas) → UI13 (avaliação final), conforme atribuição e situação.
-- UI14 (notificações): destino contextual conforme evento e permissão; disponibilidade por perfil a confirmar.
+- UI14 (notificações): destino contextual conforme evento e permissão; disponível aos quatro perfis.
 - Sair → UI01; acesso indevido → mensagem sem permissão, sem exibir dados restritos.
