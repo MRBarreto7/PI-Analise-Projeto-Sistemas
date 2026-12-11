@@ -6,11 +6,11 @@ Especificação das 22 telas do sistema: objetivo, perfil, campos (tipo, obrigat
 
 ## Convenções
 
-Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01. Categorias de mensagem usadas nas tabelas de campos: M01 campo obrigatório; M02 formato ou valor inválido; M03 sem permissão; M04 falha ao carregar ou salvar; M05 operação concluída; M06 nenhum registro; M07 conflito ou duplicidade; M08 etapa indisponível. O texto exato de cada mensagem está no catálogo ao final. Mensagens de sucesso só aparecem depois da gravação; em caso de erro, o formulário mantém o que foi digitado (exceto senhas) e o erro aparece junto do campo. Campos obrigatórios têm asterisco.
+Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01. Categorias de mensagem usadas nas tabelas de campos: M01 campo obrigatório; M02 formato ou valor inválido; M03 sem permissão; M04 falha ao carregar ou salvar; M05 operação concluída; M06 nenhum registro; M07 conflito ou duplicidade; M08 etapa indisponível. O texto exato de cada mensagem está no catálogo ao final. Mensagens de sucesso só aparecem depois da gravação; em caso de erro, o formulário mantém o que foi digitado (exceto senhas) e o erro aparece junto do campo. Campos obrigatórios têm asterisco. Dois estados valem para todas as telas e não se repetem abaixo: **carregando** (espaço reservado no lugar do conteúdo e botões de envio desabilitados até a resposta) e **sem permissão** (a tela não é exibida e o usuário volta ao seu painel, MSG-049).
 
 ## UI01 — Login
 
-**Objetivo:** disponibilizar login aos atores autorizados. **Perfil/pré-condição específica:** Todos.
+**Objetivo:** Identificar a pessoa e abrir o painel do seu perfil. **Perfil/pré-condição específica:** Todos.
 
 **Rastreabilidade:** RF34 | RN01 | UC15 | CT01, CT02.
 
@@ -23,11 +23,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** UI01 → UI02 (aluno), UI03 (coordenação), UI16 (orientador) ou UI17 (banca), conforme perfil.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: credenciais em branco (M06 quando aplicável); erro: credenciais inválidas ou falha de autenticação (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Inicial:** Campos de login e senha vazios; link "Esqueci minha senha" disponível.
+- **Enviando:** Botão Entrar desabilitado até a resposta, para evitar duplo envio.
+- **Erro:** Campos em branco: MSG-001. Login ou senha errados: MSG-002, sem indicar qual dos dois está errado; o login digitado é mantido e a senha é apagada.
+- **Recuperar senha:** Formulário em janela; após enviar, MSG-003 aparece mesmo se o login não existir, para não revelar cadastros.
 
 ## UI02 — Painel do aluno
 
-**Objetivo:** disponibilizar painel do aluno aos atores autorizados. **Perfil/pré-condição específica:** Aluno vinculado.
+**Objetivo:** Mostrar ao aluno, em uma tela, a situação do TCC, o progresso, o próximo prazo, a última avaliação e os avisos. **Perfil/pré-condição específica:** Aluno vinculado.
 
 **Rastreabilidade:** RF10, RF17, RF18, RF20 | RN01, RN07, RN08 | UC10 | CT11, CT12, CT50.
 
@@ -41,11 +46,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI02 → UI15, UI08, UI19; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem TCC vinculado (M06 quando aplicável); erro: falha na consulta de progresso (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Carregando:** Cartões com espaço reservado até os dados chegarem.
+- **Vazio:** Aluno sem TCC cadastrado: mensagem "Você ainda não tem TCC cadastrado. Procure a coordenação." e nenhum cartão de prazo.
+- **Prazo vencido:** O cartão "Próximo prazo" mostra a etapa como "Atrasada", em vermelho e com o texto, não só pela cor (RN08).
+- **Encerrado:** TCC Aprovado ou Reprovado: mostra o resultado e a média final; o botão "Enviar entrega" some.
 
 ## UI03 — Visão geral da coordenação
 
-**Objetivo:** disponibilizar visão geral da coordenação aos atores autorizados. **Perfil/pré-condição específica:** Coordenação.
+**Objetivo:** Dar à coordenação a visão de todos os TCCs ativos: indicadores, gráfico por situação, filtros e exportação. **Perfil/pré-condição específica:** Coordenação.
 
 **Rastreabilidade:** RF19, RF22, RF23, RF24, RF33 | RN30, RN33 | UC13 | CT47–49, CT65.
 
@@ -58,11 +68,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI03 → UI05, UI06, UI11; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem TCCs no filtro (M06 quando aplicável); erro: falha na consulta dos indicadores (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Carregando:** Indicadores com espaço reservado; filtros desabilitados.
+- **Vazio:** Filtro sem resultado: "Nenhum TCC atende aos filtros." e botão para limpar filtros.
+- **Erro:** Falha ao exportar: MSG de falha (M04) e o filtro aplicado é mantido.
+- **Sem permissão:** Perfil diferente de coordenação é levado ao próprio painel (MSG-049).
 
 ## UI04 — Usuários
 
-**Objetivo:** disponibilizar usuários aos atores autorizados. **Perfil/pré-condição específica:** Coordenação.
+**Objetivo:** Cadastrar, editar e consultar os usuários e seus perfis. **Perfil/pré-condição específica:** Coordenação.
 
 **Rastreabilidade:** RF01 | RN02 | UC01 | CT03, CT04, CT51.
 
@@ -77,11 +92,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI04 → UI03, UI05; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: nenhum usuário encontrado (M06 quando aplicável); erro: duplicidade ou campo inválido (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Lista vazia:** Busca sem resultado: "Nenhum usuário encontrado."
+- **Cadastro com erro:** MSG-006 a MSG-009 junto do campo; o formulário mantém o que foi digitado.
+- **Edição bloqueada:** Perfil de usuário com vínculo ativo fica desabilitado, com MSG-010 ao tentar mudar.
+- **Sucesso:** Janela fecha e aparece "Usuário cadastrado. Login: {login}, senha 1234."
 
 ## UI05 — TCCs
 
-**Objetivo:** disponibilizar tccs aos atores autorizados. **Perfil/pré-condição específica:** Coordenação.
+**Objetivo:** Cadastrar TCCs, vincular aluno e orientador e trocar a orientação. **Perfil/pré-condição específica:** Coordenação.
 
 **Rastreabilidade:** RF02, RF03, RF04, RF35 | RN03–05, RN35 | UC02 | CT05–08, CT52, CT53.
 
@@ -96,11 +116,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI05 → UI03, UI11, UI20; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: nenhum TCC encontrado (M06 quando aplicável); erro: vínculo ou cadastro inválido (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Lista vazia:** Filtro sem resultado: "Nenhum TCC encontrado."
+- **Cadastro com erro:** Aluno com TCC ativo: MSG-011. Campos faltando: MSG-012.
+- **Troca bloqueada:** TCC defendido ou encerrado: botão de trocar orientação desabilitado, com MSG-013.
+- **Sucesso:** Abre a ficha do TCC criado, na situação "Proposta em elaboração", e aluno e orientador são avisados.
 
 ## UI06 — Etapas e prazos
 
-**Objetivo:** disponibilizar etapas e prazos aos atores autorizados. **Perfil/pré-condição específica:** Coordenação; orientador nos ajustes autorizados.
+**Objetivo:** Definir e ajustar os prazos das etapas do TC1 e do TC2. **Perfil/pré-condição específica:** Coordenação; orientador nos ajustes autorizados.
 
 **Rastreabilidade:** RF05, RF06, RF17, RF18, RF35 | RN06–08, RN18, RN35 | UC03 | CT09–12, CT52.
 
@@ -114,11 +139,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI06 → UI03, UI05, UI19; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem etapas ou prazos configurados (M06 quando aplicável); erro: prazo inconsistente (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** Período sem etapas: "Nenhuma etapa configurada." e botão "Incluir etapa".
+- **Erro de ordem:** Prazo fora da sequência TC1 → TC2: MSG-014; o prazo anterior é mantido.
+- **Etapa com envios:** Fase e avaliador da etapa ficam bloqueados ("Esta entrega já tem envios").
+- **Somente leitura:** Aluno vê os prazos, sem botões de edição.
 
 ## UI07 — Orientações
 
-**Objetivo:** disponibilizar orientações aos atores autorizados. **Perfil/pré-condição específica:** Orientador vinculado; aluno consulta.
+**Objetivo:** Registrar os encontros de orientação e manter o histórico visível ao aluno. **Perfil/pré-condição específica:** Orientador vinculado; aluno consulta.
 
 **Rastreabilidade:** RF09, RF11, RF15 | RN09 | UC04 | CT13–15.
 
@@ -133,11 +163,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI07 → UI15, UI16, UI20; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem orientações registradas (M06 quando aplicável); erro: data ou assunto inválido (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** "Nenhuma orientação registrada." e, para a orientação, o botão "Registrar orientação".
+- **Erro:** Data futura: MSG-016. Assuntos em branco com aluno presente: MSG-017.
+- **Aluno ausente:** Ao marcar ausência, o campo de assuntos deixa de ser obrigatório e o registro aparece como "Ausente".
+- **Somente leitura:** Aluno e coordenação consultam o histórico sem botão de registro; orientador anterior perde o botão (MSG-018).
 
 ## UI08 — Entregas
 
-**Objetivo:** disponibilizar entregas aos atores autorizados. **Perfil/pré-condição específica:** Aluno vinculado; consulta autorizada.
+**Objetivo:** Enviar o material de cada etapa e consultar o histórico de versões. **Perfil/pré-condição específica:** Aluno vinculado; consulta autorizada.
 
 **Rastreabilidade:** RF07, RF16 | RN10–13 | UC05 | CT16–21, CT54.
 
@@ -152,11 +187,17 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI08 → UI02, UI15, UI09; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem entregas na etapa (M06 quando aplicável); erro: arquivo inválido ou falha no envio (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Aberta:** Área "Escolher arquivo" com os formatos e o limite (PDF, DOCX ou ZIP, até 25 MB).
+- **Bloqueada:** Etapa futura: área de envio oculta e o texto "Abre depois de concluir: {etapa atual}."
+- **Em avaliação:** Mostra a versão enviada e "Aguardando avaliação"; não aceita novo envio até a decisão.
+- **Reelaboração:** Mostra as observações da avaliação, o novo prazo e o botão "Enviar a versão reelaborada".
+- **Erro:** Formato ou tamanho inválido: MSG-019 ou MSG-020; nada é gravado.
 
 ## UI09 — Avaliar entrega
 
-**Objetivo:** disponibilizar avaliar entrega aos atores autorizados. **Perfil/pré-condição específica:** Banca ou orientador conforme etapa.
+**Objetivo:** Avaliar a entrega por critérios da rubrica e registrar observações. **Perfil/pré-condição específica:** Banca ou orientador conforme etapa.
 
 **Rastreabilidade:** RF08, RF09, RF20, RF32, RF33 | RN14–18, RN32, RN33 | UC06 | CT22–27, CT55, CT56, CT64, CT65.
 
@@ -170,11 +211,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI09 → UI16, UI17, UI08; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem entrega disponível para avaliar (M06 quando aplicável); erro: critério fora do limite ou campo obrigatório (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Pendente:** Ficha com os critérios e o máximo de cada um; a nota é a soma calculada na hora.
+- **Erro:** Critério acima do máximo: MSG-024. Nota abaixo de 7 sem observações: MSG-025.
+- **Aguardando banca:** Depois de avaliar, o membro vê "Falta a nota de {nome}"; o aluno só vê as notas quando todos avaliarem (MSG-028).
+- **Sem permissão:** Quem não avalia aquela etapa não vê a ficha (MSG-027).
 
 ## UI10 — Parecer de Admissibilidade do Orientador
 
-**Objetivo:** disponibilizar parecer aos atores autorizados. **Perfil/pré-condição específica:** Orientador vinculado.
+**Objetivo:** Emitir o parecer de admissibilidade (Apto ou Não apto) com justificativa. **Perfil/pré-condição específica:** Orientador vinculado.
 
 **Rastreabilidade:** RF12 | RN19, RN20 | UC07 | CT29–31.
 
@@ -187,11 +233,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI10 → UI15, UI16, UI12; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem parecer emitido (M06 quando aplicável); erro: pré-condição ou justificativa ausente (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Bloqueado:** Documento final ainda não aprovado: formulário oculto e MSG-031.
+- **Erro:** Sem resultado escolhido ou sem justificativa: MSG-030.
+- **Emitido:** Mostra o parecer vigente em destaque e os anteriores logo abaixo.
+- **Somente leitura:** Aluno, banca e coordenação consultam; só a orientação do TCC emite (MSG-032).
 
 ## UI11 — Banca
 
-**Objetivo:** disponibilizar banca aos atores autorizados. **Perfil/pré-condição específica:** Coordenação confirma; aluno/orientador sugerem.
+**Objetivo:** Receber sugestões de banca e confirmar ou substituir os membros. **Perfil/pré-condição específica:** Coordenação confirma; aluno/orientador sugerem.
 
 **Rastreabilidade:** RF13, RF34 | RN21, RN22 | UC08 | CT32–34, CT53, CT57, CT58.
 
@@ -205,11 +256,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI11 → UI05, UI15, UI16; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem sugestões ou banca confirmada (M06 quando aplicável); erro: duplicidade ou composição incompleta (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Sem banca:** "Banca ainda não confirmada" e a lista de sugestões pendentes para a coordenação.
+- **Erro:** Menos de 2 avaliadores: MSG-035. Sem presidente: MSG-036. Professor repetido: MSG-037.
+- **Confirmada:** Lista dos membros com o presidente indicado; quem sai perde o acesso.
+- **Bloqueada:** Depois da defesa, a banca não muda (MSG-038).
 
 ## UI12 — Agendar defesa
 
-**Objetivo:** agendar e remarcar defesa. **Perfil/pré-condição específica:** Orientador vinculado ou coordenação; parecer Apto e banca confirmada. No protótipo atual, coordenação não possui essa ação (DEF04).
+**Objetivo:** Agendar, remarcar e registrar a realização da defesa. **Perfil/pré-condição específica:** Orientador vinculado ou coordenação; parecer Apto e banca confirmada.
 
 **Rastreabilidade:** RF30, RF17 | RN23–25, RN34 | UC11 | CT35–38, CT59, CT66.
 
@@ -223,11 +279,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI12 → UI10, UI18, UI19; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem defesa agendada (M06 quando aplicável); erro: conflito de agenda ou parecer não apto (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Bloqueado:** Sem parecer Apto: "A defesa é agendada depois do parecer Apto." Banca incompleta: botão Agendar desabilitado (MSG-040).
+- **Erro:** Menos de 7 dias de antecedência: MSG-041. Conflito de agenda: MSG-042, citando a pessoa.
+- **Agendada:** Data, local, banca e remarcações anteriores; orientação e coordenação podem remarcar.
+- **Registro:** O botão "Registrar realização" só aparece para a coordenação e só libera depois do horário da defesa; para os demais aparece "A coordenação registra a realização depois da defesa."
 
 ## UI13 — Avaliação final
 
-**Objetivo:** disponibilizar avaliação final aos atores autorizados. **Perfil/pré-condição específica:** Membro confirmado da banca.
+**Objetivo:** Registrar a avaliação final de cada membro da banca depois da defesa. **Perfil/pré-condição específica:** Membro confirmado da banca.
 
 **Rastreabilidade:** RF08, RF14, RF20, RF32 | RN26, RN27, RN32 | UC09 | CT39–42, CT60, CT64.
 
@@ -241,11 +302,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI13 → UI18, UI20; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem avaliação final registrada (M06 quando aplicável); erro: defesa não realizada ou nota inválida (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Bloqueado:** Antes do registro da defesa, a ficha não aparece.
+- **Parcial:** "{n} de {total} avaliações registradas. Falta: {nome}." As notas ficam ocultas até todos avaliarem.
+- **Erro:** Critério acima do máximo (MSG-024) ou parecer em branco (MSG-046).
+- **Concluído:** Média final e resultado Aprovado/Reprovado (MSG-047); o TCC é encerrado.
 
 ## UI14 — Notificações
 
-**Objetivo:** disponibilizar notificações aos atores autorizados. **Perfil/pré-condição específica:** Todos autenticados.
+**Objetivo:** Listar os avisos do usuário (prazos, avaliações, banca, defesa) e marcar como lidos. **Perfil/pré-condição específica:** Todos autenticados.
 
 **Rastreabilidade:** RF21 | RN29 | UC12 | CT46, CT61.
 
@@ -258,11 +324,15 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI14 → Tela de origem; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem notificações (M06 quando aplicável); erro: falha na consulta dos avisos (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** "Nenhum aviso por enquanto."
+- **Não lidos:** Contador no sino e destaque nos avisos novos.
+- **Aviso clicado:** Abre a tela de origem (entrega, banca, defesa) e marca o aviso como lido.
 
 ## UI15 — Meu TCC
 
-**Objetivo:** disponibilizar meu tcc aos atores autorizados. **Perfil/pré-condição específica:** Aluno vinculado.
+**Objetivo:** Reunir a ficha do TCC em abas: resumo, banca, orientações, parecer e defesa, histórico. **Perfil/pré-condição específica:** Aluno vinculado.
 
 **Rastreabilidade:** RF10, RF13, RF15, RF20, RF31 | RN01, RN21, RN28, RN31 | UC08, UC10, UC14 | CT32, CT45, CT62, CT63.
 
@@ -276,11 +346,16 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI15 → UI02, UI07, UI10, UI11, UI20; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem TCC vinculado (M06 quando aplicável); erro: falha na consulta das abas (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** Aluno sem TCC: "Você ainda não tem TCC cadastrado. Procure a coordenação."
+- **TC1 → TC2:** Com Proposta e TCI aprovados, a fase muda para TC2 e os dados do TC1 continuam visíveis.
+- **Encerrado:** Todas as abas em modo de consulta, com o resultado final no topo.
+- **Sem permissão:** TCC de outra pessoa: a ficha não abre (MSG-049).
 
 ## UI16 — Painel do orientador
 
-**Objetivo:** disponibilizar painel do orientador aos atores autorizados. **Perfil/pré-condição específica:** Orientador.
+**Objetivo:** Mostrar à orientação os seus orientandos, com fase, situação, progresso e pendências. **Perfil/pré-condição específica:** Orientador.
 
 **Rastreabilidade:** RF10, RF17, RF20 | RN01, RN08, RN14 | UC10 | CT12, CT28.
 
@@ -293,11 +368,15 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI16 → UI07, UI09, UI10, UI19; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem orientandos (M06 quando aplicável); erro: falha na consulta dos trabalhos (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** "Você ainda não tem orientandos."
+- **Pendências:** Lista do que depende da orientação: avaliar etapa, emitir parecer, agendar defesa.
+- **Atraso:** Orientando com entrega atrasada aparece em vermelho, com o texto "entrega atrasada".
 
 ## UI17 — Avaliações atribuídas
 
-**Objetivo:** disponibilizar avaliações atribuídas aos atores autorizados. **Perfil/pré-condição específica:** Banca.
+**Objetivo:** Listar para o avaliador as entregas das bancas de que participa. **Perfil/pré-condição específica:** Banca.
 
 **Rastreabilidade:** RF08, RF20 | RN01, RN14 | UC06 | CT22, CT27, CT55.
 
@@ -311,11 +390,15 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI17 → UI09, UI18; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem avaliações atribuídas (M06 quando aplicável); erro: falha na consulta das entregas (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** "Nenhuma avaliação pendente."
+- **Prazo de avaliação:** Avaliação perto do prazo ou vencida aparece destacada, com a data.
+- **Isolamento:** Só aparecem TCCs das bancas em que o avaliador está ativo (RN01).
 
 ## UI18 — Defesas
 
-**Objetivo:** disponibilizar defesas aos atores autorizados. **Perfil/pré-condição específica:** Banca.
+**Objetivo:** Mostrar ao avaliador as próximas defesas e as avaliações finais pendentes. **Perfil/pré-condição específica:** Banca.
 
 **Rastreabilidade:** RF30, RF14 | RN25–27 | UC11, UC09 | CT38–42.
 
@@ -329,11 +412,15 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI18 → UI12, UI13, UI19; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem defesas no período (M06 quando aplicável); erro: falha na consulta das defesas (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** "Nenhuma defesa marcada."
+- **Defesa realizada:** Libera o botão da avaliação final (UI13).
+- **Remarcada:** Mostra a data nova e a anterior riscada no histórico.
 
 ## UI19 — Agenda
 
-**Objetivo:** disponibilizar agenda aos atores autorizados. **Perfil/pré-condição específica:** Perfis autorizados.
+**Objetivo:** Mostrar reuniões, prazos de entrega e de avaliação e defesas em calendário mensal. **Perfil/pré-condição específica:** Perfis autorizados.
 
 **Rastreabilidade:** RF17, RF30 | RN08, RN24, RN34 | UC03, UC11 | CT12, CT37, CT66.
 
@@ -346,11 +433,15 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI19 → UI12, painel do perfil; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem eventos no período (M06 quando aplicável); erro: conflito ou falha ao salvar evento (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** Mês sem eventos: "Nada marcado neste mês."
+- **Erro:** Reunião em horário ocupado: MSG-048. Data passada: "Escolha uma data e um horário que ainda não passaram."
+- **Evento externo:** Botão "Adicionar ao Google Agenda" abre o evento preenchido no Google.
 
 ## UI20 — Histórico
 
-**Objetivo:** disponibilizar histórico aos atores autorizados. **Perfil/pré-condição específica:** Perfis autorizados.
+**Objetivo:** Mostrar tudo o que aconteceu no TCC, do mais recente para o mais antigo, sem edição. **Perfil/pré-condição específica:** Perfis autorizados.
 
 **Rastreabilidade:** RF10, RF15, RF16 | RN01, RN13, RN28 | UC10 | CT21, CT45, CT63.
 
@@ -364,11 +455,14 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI20 → UI15, UI05; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem eventos no histórico (M06 quando aplicável); erro: falha na consulta ou exportação (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** "Nada registrado ainda."
+- **Consulta:** Cada linha traz data e hora, o que aconteceu e quem fez; nenhuma ação de edição ou exclusão.
 
 ## UI21 — Biblioteca
 
-**Objetivo:** disponibilizar biblioteca aos atores autorizados. **Perfil/pré-condição específica:** quatro perfis autenticados (escopo aprovado pelo grupo).
+**Objetivo:** Consultar TCCs concluídos publicados pela coordenação. **Perfil/pré-condição específica:** quatro perfis autenticados (escopo aprovado pelo grupo).
 
 **Rastreabilidade:** funcionalidade complementar do protótipo, disponível aos quatro perfis; fica fora do backlog priorizado (sem RF próprio).
 
@@ -381,11 +475,14 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI21 → Painel do perfil; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem documentos encontrados (M06 quando aplicável); erro: falha na pesquisa ou abertura (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** Busca sem resultado: "Nada encontrado."
+- **Aguardando aprovação:** TC enviado pela orientação aparece só para quem enviou e para a coordenação, até ser publicado.
 
 ## UI22 — Bate-papo
 
-**Objetivo:** disponibilizar bate-papo aos atores autorizados. **Perfil/pré-condição específica:** quatro perfis autenticados (escopo aprovado pelo grupo).
+**Objetivo:** Trocar mensagens entre os participantes do TCC. **Perfil/pré-condição específica:** quatro perfis autenticados (escopo aprovado pelo grupo).
 
 **Rastreabilidade:** funcionalidade complementar do protótipo, disponível aos quatro perfis; fica fora do backlog priorizado (sem RF próprio).
 
@@ -398,7 +495,11 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 
 **Navegação:** menu/painel autorizado → UI22 → Painel do perfil; voltar à origem sem salvar alterações não confirmadas.
 
-**Estados da tela:** normal: conteúdo e ações autorizadas disponíveis; carregando: indicar espera quando houver operação assíncrona e impedir repetição do comando; vazio: sem mensagens na conversa (M06 quando aplicável); erro: falha no envio ou consulta (mensagem contextual M02, M04, M07 ou M08); sem permissão: M03, ocultar dados restritos e bloquear a operação.
+**Estados da tela:**
+
+- **Vazio:** Sem conversas: "Nenhuma conversa ainda."
+- **Erro:** Mensagem vazia não é enviada.
+- **Não lidas:** Contador no menu Bate-papo.
 
 ## Catálogo de mensagens
 

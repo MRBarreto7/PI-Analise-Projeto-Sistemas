@@ -1,5 +1,5 @@
 @startuml
-title Especificação-alvo — casos de uso
+title Central do TCC — casos de uso
 left to right direction
 actor Aluno as A
 actor Orientador as O

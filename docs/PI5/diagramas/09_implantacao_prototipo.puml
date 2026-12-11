@@ -1,5 +1,5 @@
 @startuml
- title Implantação do protótipo — informada pelo desenvolvedor
+ title Implantação do protótipo
  node "Vercel (hospedagem estática)" as V {
  artifact "HTML / CSS / JavaScript" as F
  }

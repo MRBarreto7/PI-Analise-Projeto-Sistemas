@@ -5,12 +5,10 @@ skinparam componentStyle uml2
 node "Dispositivo do usuário" <<device>> as Client {
   node "Navegador Web" <<executionEnvironment>> as Browser
 }
-node "Hospedagem estática HTTPS
-(Vercel)" <<server>> as WebHost {
+node "Hospedagem estática HTTPS\n(Vercel)" <<server>> as WebHost {
   artifact "Frontend HTML / CSS / JS" as Front
 }
-node "Servidor de aplicação
-(PaaS ou contêiner a definir)" <<server>> as AppHost {
+node "Servidor de aplicação\n(contêiner ou PaaS)" <<server>> as AppHost {
   node "Node.js LTS / Express" <<executionEnvironment>> as Runtime {
     artifact "API REST + módulos de domínio" as Back
     artifact "Rotina de avisos" as Job
@@ -20,8 +18,7 @@ node "Servidor de aplicação
 node "Servidor de dados privado" <<server>> as DbHost {
   database "PostgreSQL" as PG
 }
-cloud "Armazenamento de objetos privado
-(S3 compatível)" as ObjectStorage
+cloud "Armazenamento de objetos privado\n(S3 compatível)" as ObjectStorage
 cloud "Google Calendar API / Meet" as Google
 Browser -- WebHost : HTTPS
 Browser -- Runtime : HTTPS / JSON / multipart

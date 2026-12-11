@@ -1,6 +1,6 @@
 @startuml
-title Arquitetura-alvo — pacotes conceituais
-package "br.unisc.gestaotcc (namespace conceitual)" {
+title Pacotes — br.unisc.gestaotcc
+package "br.unisc.gestaotcc" {
  package "web" as WEB
  package "aplicacao" as APP
  package "autenticacao" as AUT
