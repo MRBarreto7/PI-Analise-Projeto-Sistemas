@@ -250,7 +250,7 @@ Pré-condição geral: sessão válida e papel/vínculo autorizado, exceto UI01.
 |---|---|---|---|---|
 | Professor | referência | Sim | sem duplicidade | M01/M02; M07 se conflito |
 | papel | enum | Sim na confirmação | presidente/membro | M01/M02; M07 se conflito |
-| composição | lista | Sim | mínimo proposto de dois incluindo presidente | M01/M02; M07 se conflito |
+| composição | lista | Sim | mínimo de dois, incluindo o presidente | M01/M02; M07 se conflito |
 
 **Ações:** Sugerir; confirmar/substituir somente coordenação.
 
